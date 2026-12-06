@@ -7,10 +7,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// Cliente HTTP apuntando al backend Spring Boot
+var apiUrl = Environment.GetEnvironmentVariable("API_URL") ?? "http://localhost:8080/";
+if (!apiUrl.EndsWith('/')) apiUrl += "/";
+
 builder.Services.AddHttpClient<TorneoApiService>(client =>
 {
-    client.BaseAddress = new Uri("http://localhost:8080/");
+    client.BaseAddress = new Uri(apiUrl);
 });
 
 var app = builder.Build();
