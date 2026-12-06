@@ -1,9 +1,11 @@
 ﻿@page "/{Torneo}"
 @rendermode InteractiveServer
+@using CONMEBOL_Web.Models
+@using CONMEBOL_Web.Services
 
 <PageTitle>@ConfigActual.Nombre | Sitio Oficial</PageTitle>
 
-<PartidosCarrusel TorneoActual="ConfigActual" AnioActual="Anio" />
+<PartidosCarrusel TorneoActual="ConfigActual" AnioActual="_anioMayor" />
 
 <div class="home-content-band">
     <div class="container">
@@ -16,6 +18,30 @@
     [Parameter] public string Torneo { get; set; } = "libertadores";
     [CascadingParameter] public TorneoConfig? Config { get; set; }
     [CascadingParameter(Name = "AnioSeleccionado")] public int Anio { get; set; } = 2026;
+    [Inject] private TorneoApiService Api { get; set; } = default!;
 
     private TorneoConfig ConfigActual => Config ?? TorneoConfig.ObtenerPorSlug(Torneo);
+    private int _anioMayor = 2026;
+    private string? _ultimoSlugCargado;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var slug = string.IsNullOrWhiteSpace(Torneo) ? "libertadores" : Torneo.Trim().ToLowerInvariant();
+        if (slug == _ultimoSlugCargado)
+            return;
+
+        _ultimoSlugCargado = slug;
+        _anioMayor = Anio > 0 ? Anio : 2026;
+
+        await CargarTemporadasAsync(slug);
+    }
+
+    private async Task CargarTemporadasAsync(string slug)
+    {
+        var lista = await Api.GetTemporadasDisponiblesAsync(slug);
+        if (lista is { Count: > 0 })
+        {
+            _anioMayor = lista.Max();
+        }
+    }
 }
