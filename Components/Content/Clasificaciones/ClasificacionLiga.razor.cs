@@ -12,6 +12,7 @@ public partial class ClasificacionLiga
     [Parameter] public bool Cargando { get; set; }
     [Parameter] public bool FaseLigaDisponible { get; set; }
     [Parameter] public string? Torneo { get; set; }
+    [CascadingParameter(Name = "AnioSeleccionado")] public int AnioCascada { get; set; }
     [Parameter] public int? Anio { get; set; }
 
     private bool _esModoCompleto = true;
@@ -101,7 +102,7 @@ public partial class ClasificacionLiga
             ? Torneo.Trim().ToLowerInvariant()
             : (segmentos.Length > 0 ? segmentos[0].ToLowerInvariant() : "libertadores");
 
-        int anioDestino = Anio ?? ObtenerAnioDeUri();
+        int anioDestino = Anio ?? (AnioCascada > 0 ? AnioCascada : ObtenerAnioDeUri());
         Nav.NavigateTo($"/{torneoSlug}/equipo/{equipoId}?anio={anioDestino}");
     }
 

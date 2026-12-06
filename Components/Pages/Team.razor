@@ -37,7 +37,9 @@
             {
                 <TablaPosicionesContexto Tabla="_tablaPosiciones"
                                          PartidosLiga="_partidosLiga"
-                                         Partido="_partidoReferencia" />
+                                         Partido="_partidoReferencia"
+                                         Torneo="@TorneoNormalizado"
+                                         Anio="@AnioActual" />
             }
             else if (_tabActivo == "resultados" && MostrarResultados)
             {
