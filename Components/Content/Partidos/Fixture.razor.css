@@ -1,0 +1,59 @@
+/* CSS for Fixture component */
+.fixture-container {
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 3rem 1.5rem;
+}
+
+.fecha-group {
+    margin-bottom: 2.25rem;
+}
+
+.fecha-heading {
+    margin: 0 0 0.25rem 0;
+    font-family: var(--font-ui);
+    font-size: 1.35rem;
+    font-weight: 500;
+    color: #1A2530;
+}
+
+.instancia-sub {
+    margin: 0 0 1.15rem 0;
+    font-family: var(--font-ui);
+    font-size: 0.92rem;
+    color: #5A6275;
+}
+
+.fixture-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.15rem;
+}
+
+.empty-fixture-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: #5A6275;
+}
+
+    .empty-fixture-card p {
+        margin: 0;
+    }
+
+.match-card-skeleton {
+    height: 102px;
+    background-color: #FFFFFF;
+    border-radius: 14px;
+    border: 1px solid #E5E7EB;
+    opacity: 0.7;
+}
+
+@media (max-width: 860px) {
+    .fixture-grid {
+        grid-template-columns: 1fr;
+    }
+}

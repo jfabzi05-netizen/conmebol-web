@@ -1,0 +1,70 @@
+﻿@inject IJSRuntime JS
+
+<section class="team-hero">
+    <div class="team-hero-inner">
+        <div class="team-hero-top">
+            <button type="button"
+                    class="hero-back-link"
+                    @onclick="VolverAsync">
+                <span aria-hidden="true">‹</span>
+                <span>Volver</span>
+            </button>
+        </div>
+
+        @if (Equipo is not null)
+        {
+            <div class="team-hero-identity">
+                <img src="@ObtenerEscudo(Equipo.EscudoUrl, Equipo.Id)"
+                     alt="@Equipo.Nombre"
+                     class="team-hero-crest" />
+
+                <div class="team-hero-info">
+                    <h1 class="team-hero-name">@Equipo.Nombre</h1>
+
+                    @if (!string.IsNullOrWhiteSpace(Equipo.Pais))
+                    {
+                        var codigoPais = FormatearCodigoPais(Equipo.Pais);
+                        <div class="team-hero-country">
+                            <img src="@($"/paises/{codigoPais}.png")"
+                                 alt="@codigoPais"
+                                 class="country-flag" />
+                            <span class="country-pill">@codigoPais</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @if (MostrarTabPosiciones || MostrarTabResultados || MostrarTabProximos)
+            {
+                <nav class="hero-subnav" aria-label="Secciones del equipo">
+                    @if (MostrarTabPosiciones)
+                    {
+                        <button type="button"
+                                class="subnav-link @(TabActivo == "posiciones" ? "active" : "")"
+                                @onclick='() => SeleccionarTabAsync("posiciones")'>
+                            Posiciones
+                        </button>
+                    }
+
+                    @if (MostrarTabResultados)
+                    {
+                        <button type="button"
+                                class="subnav-link @(TabActivo == "resultados" ? "active" : "")"
+                                @onclick='() => SeleccionarTabAsync("resultados")'>
+                            Resultados
+                        </button>
+                    }
+
+                    @if (MostrarTabProximos)
+                    {
+                        <button type="button"
+                                class="subnav-link @(TabActivo == "proximos" ? "active" : "")"
+                                @onclick='() => SeleccionarTabAsync("proximos")'>
+                            Próximos
+                        </button>
+                    }
+                </nav>
+            }
+        }
+    </div>
+</section>

@@ -1,0 +1,8 @@
+/* CSS for AdminLayout component */
+.inscripcion-shell {
+    min-height: 100vh;
+    width: 100%;
+    background-color: #EFF1F6;
+    font-family: var(--font-ui, system-ui, sans-serif);
+    color: #111827;
+}

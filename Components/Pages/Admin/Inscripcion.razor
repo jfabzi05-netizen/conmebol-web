@@ -1,0 +1,127 @@
+﻿@page "/inscripcion"
+@layout CONMEBOL_Web.Components.Layout.AdminLayout
+@rendermode InteractiveServer
+@inject TorneoApiService Api
+@inject NavigationManager Nav
+
+<PageTitle>Inscripción Temporada @AnioActual | CONMEBOL</PageTitle>
+
+<div class="inscripcion-page">
+
+    <section class="inscripcion-hero">
+        <div class="inscripcion-hero-inner">
+            <div class="inscripcion-top-bar">
+                <div>
+                    <h1 class="inscripcion-title">Cupos CONMEBOL</h1>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="inscripcion-content">
+        <div class="inscripcion-container">
+
+            @if (!string.IsNullOrWhiteSpace(_errorMensaje))
+            {
+                <div class="alert-box error">
+                    <strong>Aviso:</strong> @_errorMensaje
+                </div>
+            }
+
+            @if (_cargando)
+            {
+                <div class="state-card">
+                    <p>Cargando catálogo de clubes disponibles para @AnioActual...</p>
+                </div>
+            }
+            else if (_yaInscritos)
+            {
+                <div class="state-card">
+                    <h3>Temporada @AnioActual ya inscrita</h3>
+                    <p>Los cupos de CONMEBOL Libertadores y CONMEBOL Sudamericana ya fueron registrados.</p>
+                    <button type="button"
+                            class="btn-confirmar"
+                            @onclick="@(() => Nav.NavigateTo($"/{TorneoOrigen}?anio={AnioActual}"))">
+                        Ir al Home @AnioActual
+                    </button>
+                </div>
+            }
+            else
+            {
+                <div class="inscripcion-toolbar">
+                    <div class="toolbar-info">
+                        Total asignados: <strong>@TotalAsignados / 77</strong> clubes
+                    </div>
+
+                    <div class="toolbar-actions">
+                        <button type="button"
+                                class="btn-secondary"
+                                disabled="@_enviando"
+                                @onclick="LimpiarTodo">
+                            Limpiar todo
+                        </button>
+
+                        <button type="button"
+                                class="btn-confirmar"
+                                disabled="@(!FormularioCompleto || _enviando)"
+                                @onclick="ConfirmarInscripcionAmbosAsync">
+                            @(_enviando ? "Asignando cupos..." : "Asignar")
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bolilleros-inscripcion-grid">
+                    @foreach (var bloque in _bloques)
+                    {
+                        <article class="system-card bolillero-card">
+                            <div class="card-header">
+                                <h3 class="card-title">@bloque.Titulo</h3>
+
+                            </div>
+
+                            <ul class="clubes-list">
+                                @foreach (var slot in bloque.Slots)
+                                {
+                                    var clubActual = ObtenerClubPorId(slot.EquipoId);
+                                    var opciones = ObtenerOpcionesParaSlot(slot);
+
+                                    <li @key="slot" class="club-row slot-row @slot.ClaseColor">
+                                        @if (clubActual is not null)
+                                        {
+                                            <img src="@ObtenerEscudo(clubActual.EscudoUrl, clubActual.Id)"
+                                                 alt="@clubActual.Nombre"
+                                                 class="club-logo" />
+                                        }
+                                        else
+                                        {
+                                            <span class="shield-placeholder"></span>
+                                        }
+
+                                        <div class="slot-select-wrap">
+                                            <select @key="@($"{slot.GetHashCode()}_{slot.EquipoId}")"
+                                                    class="slot-select"
+                                                    value="@slot.EquipoId"
+                                                    @onchange="@(e => OnSeleccionarEquipo(slot, e.Value?.ToString()))">
+                                                <option value="">Seleccionar club...</option>
+                                                @foreach (var eq in opciones)
+                                                {
+                                                    <option @key="eq.Id" value="@eq.Id" selected="@(eq.Id == slot.EquipoId)">
+                                                        @eq.Nombre (@eq.Pais · Rk @(eq.RankingConmebol?.ToString() ?? "SR"))
+                                                    </option>
+                                                }
+                                            </select>
+                                        </div>
+
+                                        <span class="slot-badge @slot.ClaseColor" title="@slot.DescripcionCupo">
+                                            @slot.EtiquetaCorta
+                                        </span>
+                                    </li>
+                                }
+                            </ul>
+                        </article>
+                    }
+                </div>
+            }
+        </div>
+    </main>
+</div>

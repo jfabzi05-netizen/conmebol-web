@@ -1,0 +1,55 @@
+﻿<a href="@Href" class="match-card-carrusel">
+    <div class="match-meta">
+        @if (Partido.Estado == "EN_VIVO")
+        {
+            <span class="live-badge">● EN VIVO</span>
+        }
+        else if (Partido.Estado == "FINALIZADO")
+        {
+            <span>Finalizado</span>
+        }
+        else
+        {
+            <span>@FormatearFecha(Partido.FechaHora)</span>
+        }
+    </div>
+
+    <div class="teams-group">
+        <div class="team-row">
+            <div class="team-info">
+                @if (!string.IsNullOrEmpty(Partido.Local?.EscudoUrl))
+                {
+                    <img src="@Partido.Local.EscudoUrl" alt="@NombreLocal" class="team-crest" />
+                }
+                else
+                {
+                    <span class="shield-placeholder-xs" aria-hidden="true"></span>
+                }
+                <span class="team-name" title="@NombreLocal">@NombreLocal</span>
+            </div>
+            @if (Partido.Estado != "PROGRAMADO")
+            {
+                <span class="team-score">@Partido.GolesLocal</span>
+            }
+        </div>
+
+        <div class="team-row">
+            <div class="team-info">
+                @if (!string.IsNullOrEmpty(Partido.Visitante?.EscudoUrl))
+                {
+                    <img src="@Partido.Visitante.EscudoUrl" alt="@NombreVisitante" class="team-crest" />
+                }
+                else
+                {
+                    <span class="shield-placeholder-xs" aria-hidden="true"></span>
+                }
+                <span class="team-name" title="@NombreVisitante">@NombreVisitante</span>
+            </div>
+            @if (Partido.Estado != "PROGRAMADO")
+            {
+                <span class="team-score">@Partido.GolesVisitante</span>
+            }
+        </div>
+    </div>
+</a>
+

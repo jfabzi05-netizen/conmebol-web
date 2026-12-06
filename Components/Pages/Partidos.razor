@@ -1,0 +1,17 @@
+﻿@page "/{Torneo}/partidos"
+@rendermode InteractiveServer
+@using CONMEBOL_Web.Services
+@inject TorneoApiService Api
+
+<PageTitle>Partidos y resultados | @ConfigActual.Nombre @AnioActual</PageTitle>
+
+<PartidosNavbar Instancias="InstanciasDisponibles"
+                @bind-IndiceSeleccionado="IndiceSeleccionado" />
+
+<Fixture Partidos="PartidosFiltrados"
+         Cargando="Cargando"
+         SubtituloInstancia="@SubtituloActual"
+         TorneoSlug="@ConfigActual.Slug"
+         Anio="@AnioActual" />
+
+<BannerSponsor />

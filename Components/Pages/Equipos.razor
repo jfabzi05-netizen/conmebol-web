@@ -1,0 +1,80 @@
+﻿@page "/{Torneo}/equipos"
+@rendermode InteractiveServer
+
+<PageTitle>Equipos | @NombreTorneo @AnioActual</PageTitle>
+
+<div class="equipos-page">
+
+    <section class="equipos-hero">
+        <div class="equipos-hero-inner">
+            <div class="equipos-top-bar">
+                <h1 class="equipos-title">Equipos</h1>
+            </div>
+        </div>
+    </section>
+
+    <main class="equipos-content">
+        <div class="equipos-container">
+
+            @if (_cargando)
+            {
+                <section class="equipos-section" aria-hidden="true">
+                    <div class="uefa-teams-grid uefa-teams-grid-skeleton">
+                        @for (int i = 0; i < 36; i++)
+                        {
+                            <div class="uefa-team-item">
+                                <div class="uefa-logo-box">
+                                    <span class="shield-placeholder"></span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+            else if (_grupos.Count == 0)
+            {
+                <section class="equipos-section" aria-hidden="true">
+                    <div class="uefa-teams-grid uefa-teams-grid-skeleton">
+                        @for (int i = 0; i < 36; i++)
+                        {
+                            <div class="uefa-team-item">
+                                <div class="uefa-logo-box">
+                                    <span class="shield-placeholder"></span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+            else
+            {
+                @foreach (var grupo in _grupos)
+                {
+                    <section class="equipos-section">
+                        <h2 class="section-title">@grupo.Titulo</h2>
+
+                        <div class="uefa-teams-grid">
+                            @foreach (var club in grupo.Equipos)
+                            {
+                                <a class="uefa-team-item"
+                                   href="@($"/{TorneoNormalizado}/equipo/{club.Id}?anio={AnioActual}")"
+                                   title="@club.Nombre (@club.Pais)">
+                                    <div class="uefa-logo-box">
+                                        <img src="@ObtenerEscudo(club.EscudoUrl, club.Id)"
+                                             alt="@club.Nombre"
+                                             class="uefa-team-logo"
+                                             loading="lazy" />
+                                    </div>
+                                    <span class="uefa-team-name">@club.Nombre</span>
+                                    <span class="uefa-team-country">(@FormatearPais(club.Pais))</span>
+                                </a>
+                            }
+                        </div>
+                    </section>
+                }
+            }
+
+        </div>
+    </main>
+    <BannerSponsor />
+</div>

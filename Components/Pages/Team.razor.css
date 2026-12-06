@@ -1,0 +1,59 @@
+/* CSS for Team component */
+.team-page {
+    width: 100%;
+    font-family: var(--font-ui);
+    color: #1A2530;
+}
+
+.team-content {
+    width: 100%;
+    background-color: #EFF1F6;
+    padding: 2.25rem 0 4rem 0;
+    min-height: 55vh;
+}
+
+.team-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+.team-matches-list {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.state-card {
+    max-width: 760px;
+    margin: 0 auto;
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: #5A6275;
+}
+
+.fixture-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.15rem;
+}
+
+.match-card-skeleton {
+    height: 102px;
+    background-color: #FFFFFF;
+    border-radius: 14px;
+    border: 1px solid #E5E7EB;
+    opacity: 0.7;
+}
+
+@media (max-width: 860px) {
+    .fixture-grid {
+        grid-template-columns: 1fr;
+    }
+}

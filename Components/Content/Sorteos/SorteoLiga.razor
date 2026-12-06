@@ -1,0 +1,114 @@
+﻿@using CONMEBOL_Web.Models
+
+<div class="liga-cards-stack">
+    @foreach (var club in ClubesLiga)
+    {
+        var rivales = ObtenerRivalesOrdenados(club.Id);
+
+        <article class="system-card uefa-club-card">
+            <div class="uefa-card-header">
+                <img src="@ObtenerEscudo(club.EscudoUrl, club.Id)"
+                     alt="@club.Nombre"
+                     class="uefa-main-logo"
+                     loading="lazy" />
+                <h3 class="uefa-main-name">@club.Nombre</h3>
+            </div>
+
+            <div class="uefa-rivales-grid">
+                @foreach (var rival in rivales)
+                {
+                    <div class="uefa-rival-item">
+                        <div class="uefa-logo-wrapper">
+                            <img src="@ObtenerEscudo(rival.EscudoUrl, rival.EquipoId)"
+                                 alt="@rival.Nombre"
+                                 class="uefa-rival-logo"
+                                 loading="lazy" />
+
+                            @if (rival.EsLocal)
+                            {
+                                <span class="condicion-badge local" title="Partido de Local" aria-label="Local">
+                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+                                        <path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z" />
+                                    </svg>
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="condicion-badge visita" title="Partido de Visitante" aria-label="Visitante">
+                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+                                        <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
+                                    </svg>
+                                </span>
+                            }
+                        </div>
+
+                        <span class="uefa-rival-name">@rival.Nombre</span>
+                        @if (rival.Bolillero > 0)
+                        {
+                            <span class="uefa-rival-bombo">Bolillero @rival.Bolillero</span>
+                        }
+                    </div>
+                }
+            </div>
+        </article>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public List<PartidoResumenDto> Partidos { get; set; } = [];
+    [Parameter, EditorRequired] public List<EquipoResumenDto> Equipos { get; set; } = [];
+    [Parameter] public Dictionary<int, List<EquipoResumenDto>>? Bombos { get; set; }
+
+    private record RivalAsignado(string? EquipoId, string Nombre, string? EscudoUrl, int Bolillero, bool EsLocal);
+
+    private Dictionary<string, int> MapaBolilleros =>
+        Bombos?
+            .SelectMany(kv => kv.Value.Select(eq => new { eq.Id, Bolillero = kv.Key }))
+            .ToDictionary(x => x.Id, x => x.Bolillero, StringComparer.OrdinalIgnoreCase)
+        ?? new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+    private List<EquipoResumenDto> ClubesLiga => Equipos
+        .Where(e => e.ClasificadoFaseLiga)
+        .OrderBy(e => MapaBolilleros.GetValueOrDefault(e.Id, 99))
+        .ThenBy(e => e.Nombre)
+        .ToList();
+
+    private List<RivalAsignado> ObtenerRivalesOrdenados(string equipoId)
+    {
+        var lista = new List<RivalAsignado>();
+
+        foreach (var p in Partidos)
+        {
+            if (p.Local is not null && string.Equals(p.Local.Id, equipoId, StringComparison.OrdinalIgnoreCase))
+            {
+                int bombo = p.Visitante is not null ? MapaBolilleros.GetValueOrDefault(p.Visitante.Id, 0) : 0;
+                lista.Add(new RivalAsignado(
+                    p.Visitante?.Id,
+                    p.Visitante?.Nombre ?? "Por definir",
+                    p.Visitante?.EscudoUrl,
+                    bombo,
+                    EsLocal: true));
+            }
+            else if (p.Visitante is not null && string.Equals(p.Visitante.Id, equipoId, StringComparison.OrdinalIgnoreCase))
+            {
+                int bombo = p.Local is not null ? MapaBolilleros.GetValueOrDefault(p.Local.Id, 0) : 0;
+                lista.Add(new RivalAsignado(
+                    p.Local?.Id,
+                    p.Local?.Nombre ?? "Por definir",
+                    p.Local?.EscudoUrl,
+                    bombo,
+                    EsLocal: false));
+            }
+        }
+
+        return lista
+            .OrderBy(r => r.Bolillero == 0 ? 99 : r.Bolillero)
+            .ThenByDescending(r => r.EsLocal)
+            .ToList();
+    }
+
+    private static string ObtenerEscudo(string? escudoUrl, string? id)
+        => !string.IsNullOrWhiteSpace(escudoUrl)
+            ? escudoUrl
+            : $"/equipos/{(id ?? "default").ToLowerInvariant()}.png";
+}

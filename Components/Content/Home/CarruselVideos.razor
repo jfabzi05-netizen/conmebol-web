@@ -1,0 +1,39 @@
+﻿<section class="videos-section" aria-label="Videos destacados">
+    <div class="video-stage">
+        <button type="button"
+                class="stage-arrow stage-arrow-left"
+                @onclick="Anterior"
+                aria-label="Video anterior">
+            ‹
+        </button>
+
+        <div class="video-player-card">
+            <iframe @key="VideoActual.VideoId"
+                    src="@($"https://www.youtube-nocookie.com/embed/{VideoActual.VideoId}?rel=0")"
+                    title="@($"Video destacado {_indiceActual + 1} - {ConfigActual.Nombre}")"
+                    frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen>
+            </iframe>
+        </div>
+
+        <button type="button"
+                class="stage-arrow stage-arrow-right"
+                @onclick="Siguiente"
+                aria-label="Video siguiente">
+            ›
+        </button>
+    </div>
+
+    <div class="video-dots" role="tablist" aria-label="Seleccionar video">
+        @for (int i = 0; i < VideosActuales.Count; i++)
+        {
+            var index = i;
+            <button type="button"
+                    class="video-dot @(index == _indiceActual ? "active" : "")"
+                    @onclick="() => Seleccionar(index)"
+                    aria-label="@($"Video {index + 1}")">
+            </button>
+        }
+    </div>
+</section>

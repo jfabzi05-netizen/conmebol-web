@@ -1,0 +1,51 @@
+﻿@using CONMEBOL_Web.Models
+
+@if (RondaSeleccionada == "FASE_LIGA")
+{
+    @if (PartidosLiga is not { Count: > 0 })
+    {
+        <div class="state-card">
+            <h3>Sin resultados de sorteo en Fase de Liga</h3>
+            <p>Cuando se definan los cruces de esta instancia, aparecerán aquí.</p>
+        </div>
+    }
+    else
+    {
+        <section class="resultados-section">
+            <SorteoLiga Partidos="PartidosLiga"
+                        Equipos="Equipos"
+                        Bombos="Vista?.BombosLiga" />
+        </section>
+    }
+}
+else
+{
+    @if (LlavesRonda is not { Count: > 0 })
+    {
+        <div class="state-card">
+            <h3>Sin resultados de sorteo en esta ronda</h3>
+            <p>Cuando se definan los cruces de esta instancia, aparecerán aquí.</p>
+        </div>
+    }
+    else
+    {
+        <section class="resultados-section">
+            <SorteoLlaves Llaves="LlavesRonda" />
+        </section>
+    }
+}
+
+@code {
+    [Parameter] public VistaSorteosDto? Vista { get; set; }
+    [Parameter] public List<PartidoResumenDto> PartidosLiga { get; set; } = [];
+    [Parameter] public string RondaSeleccionada { get; set; } = "FASE_PREVIA";
+
+    private List<EquipoResumenDto> Equipos => Vista?.EquiposInscritos ?? [];
+
+    private List<LlaveEliminatoriaDto> LlavesRonda => RondaSeleccionada switch
+    {
+        "FASE_PREVIA" => Vista?.LlavesSorteadasPrevia ?? [],
+        "FASE_FINAL" => Vista?.LlavesSorteadasPlayoff ?? [],
+        _ => []
+    };
+}

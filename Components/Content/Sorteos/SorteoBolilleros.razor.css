@@ -1,0 +1,29 @@
+.bolilleros-grid {
+    max-width: 960px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+}
+
+.state-card {
+    max-width: 960px;
+    margin: 0 auto;
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 16px;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: #5A6275;
+}
+
+    .state-card h3 {
+        margin: 0 0 0.4rem 0;
+        color: #111827;
+    }
+
+@media (max-width: 860px) {
+    .bolilleros-grid {
+        grid-template-columns: 1fr;
+    }
+}

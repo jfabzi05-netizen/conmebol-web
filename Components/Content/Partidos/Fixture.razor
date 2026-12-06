@@ -1,0 +1,39 @@
+﻿<div class="fixture-container">
+    @if (Cargando)
+    {
+        <div class="fixture-grid">
+            @for (int i = 0; i < 4; i++)
+            {
+                <div class="match-card-skeleton"></div>
+            }
+        </div>
+    }
+    else if (!GruposPorFecha.Any())
+    {
+        <div class="empty-fixture-card">
+            <p>No hay partidos programados para <strong>@SubtituloInstancia</strong> en la temporada @Anio.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var grupo in GruposPorFecha)
+        {
+            <section class="fecha-group">
+                <h2 class="fecha-heading">@grupo.FechaTexto</h2>
+                @if (!string.IsNullOrWhiteSpace(SubtituloInstancia))
+                {
+                    <p class="instancia-sub">@SubtituloInstancia</p>
+                }
+
+                <div class="fixture-grid">
+                    @foreach (var partido in grupo.Partidos)
+                    {
+                        <MatchCard Partido="partido"
+                                   Href="@($"/{TorneoSlug}/partido/{partido.Id}?anio={Anio}")" />
+                    }
+                </div>
+            </section>
+        }
+    }
+</div>
+

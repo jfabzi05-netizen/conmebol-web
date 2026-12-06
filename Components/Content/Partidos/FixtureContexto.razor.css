@@ -1,0 +1,52 @@
+.fixture-single-container {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.fecha-group {
+    margin-bottom: 2.25rem;
+}
+
+.fecha-heading {
+    margin: 0 0 0.25rem 0;
+    font-family: var(--font-ui);
+    font-size: 1.35rem;
+    font-weight: 500;
+    color: #1A2530;
+}
+
+.instancia-sub {
+    margin: 0 0 1.15rem 0;
+    font-family: var(--font-ui);
+    font-size: 0.92rem;
+    color: #5A6275;
+}
+
+.fixture-single-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.empty-fixture-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: #5A6275;
+}
+
+    .empty-fixture-card p {
+        margin: 0;
+    }
+
+.match-card-skeleton {
+    width: 100%;
+    height: 102px;
+    background-color: #FFFFFF;
+    border-radius: 14px;
+    border: 1px solid #E5E7EB;
+    opacity: 0.7;
+}

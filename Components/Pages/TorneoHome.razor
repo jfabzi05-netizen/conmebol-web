@@ -1,0 +1,21 @@
+﻿@page "/{Torneo}"
+@rendermode InteractiveServer
+
+<PageTitle>@ConfigActual.Nombre | Sitio Oficial</PageTitle>
+
+<PartidosCarrusel TorneoActual="ConfigActual" AnioActual="Anio" />
+
+<div class="home-content-band">
+    <div class="container">
+        <CarruselVideos TorneoActual="ConfigActual" />
+        <BannerSponsor />
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Torneo { get; set; } = "libertadores";
+    [CascadingParameter] public TorneoConfig? Config { get; set; }
+    [CascadingParameter(Name = "AnioSeleccionado")] public int Anio { get; set; } = 2026;
+
+    private TorneoConfig ConfigActual => Config ?? TorneoConfig.ObtenerPorSlug(Torneo);
+}

@@ -1,0 +1,66 @@
+﻿@page "/{Torneo}/equipo/{EquipoId}"
+@rendermode InteractiveServer
+@using CONMEBOL_Web.Components.Content.Team
+
+<PageTitle>@TituloPagina | @NombreTorneo @AnioActual</PageTitle>
+
+<div class="team-page">
+
+    <TeamHero Equipo="_equipo"
+              TorneoNormalizado="@TorneoNormalizado"
+              AnioActual="@AnioActual"
+              MostrarTabPosiciones="MostrarPosiciones"
+              MostrarTabResultados="MostrarResultados"
+              MostrarTabProximos="MostrarProximos"
+              @bind-TabActivo="_tabActivo" />
+
+    <main class="team-content">
+        <div class="team-container">
+
+            @if (_cargando)
+            {
+                <div class="fixture-grid">
+                    @for (int i = 0; i < 4; i++)
+                    {
+                        <div class="match-card-skeleton"></div>
+                    }
+                </div>
+            }
+            else if (_equipo is null)
+            {
+                <div class="state-card">
+                    <h3>Equipo no encontrado</h3>
+                    <p>No se encontró el club solicitado en esta edición del torneo.</p>
+                </div>
+            }
+            else if (_tabActivo == "posiciones" && MostrarPosiciones)
+            {
+                <TablaPosicionesContexto Tabla="_tablaPosiciones"
+                                         PartidosLiga="_partidosLiga"
+                                         Partido="_partidoReferencia" />
+            }
+            else if (_tabActivo == "resultados" && MostrarResultados)
+            {
+                <FixtureContexto Partidos="_resultados"
+                                      OrdenDescendente="true"
+                                      TorneoSlug="@TorneoNormalizado"
+                                      Anio="AnioActual" />
+            }
+            else if (_tabActivo == "proximos" && MostrarProximos)
+            {
+                <FixtureContexto Partidos="_proximos"
+                                      OrdenDescendente="false"
+                                      TorneoSlug="@TorneoNormalizado"
+                                      Anio="AnioActual" />
+            }
+            else
+            {
+                <div class="state-card">
+                    <p>Este equipo aún no tiene actividad registrada en esta edición.</p>
+                </div>
+            }
+
+        </div>
+    </main>
+    <BannerSponsor />
+</div>

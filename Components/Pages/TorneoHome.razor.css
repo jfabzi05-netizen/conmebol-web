@@ -1,0 +1,122 @@
+.home-content-band {
+    width: 100%;
+    background-color: var(--accent-tertiary);
+}
+
+.featured-news-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 2.5rem 0; /* Mismo espacio arriba (con carrusel) y abajo (con sponsor) */
+}
+
+.featured-news-card {
+    width: 100%;
+    max-width: 1040px;
+    border: 1px solid #E5E7EB;
+    border-radius: 18px;
+    overflow: hidden;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+    .featured-news-card:hover {
+        transform: translateY(-3px);
+        border-color: #D0D5E2;
+        box-shadow: 0 10px 24px rgba(17, 24, 39, 0.08);
+        text-decoration: none;
+    }
+
+.news-media {
+    width: 100%;
+    aspect-ratio: 21 / 9;
+    background-color: var(--accent-primary);
+    position: relative;
+    overflow: hidden;
+}
+
+.news-bg-img {
+    width: 78%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left center;
+    display: block;
+}
+
+/* Degradado horizontal hacia color primario a la derecha */
+.news-media-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient( 90deg, transparent 0%, transparent 38%, var(--accent-primary) 72%, var(--accent-primary) 100% );
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 4.5rem;
+}
+
+.news-torneo-logo {
+    height: 145px;
+    width: auto;
+    max-width: 240px;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.45));
+}
+
+.news-body {
+    padding: 1.5rem 2rem 2.25rem 2rem;
+    background-color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.news-date {
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: #5A6275;
+}
+
+.news-title {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1.28;
+    color: #1A2530;
+}
+
+@media (max-width: 768px) {
+    .news-media {
+        aspect-ratio: 16 / 9;
+    }
+
+    .news-media-overlay {
+        padding-right: 1.75rem;
+        background: linear-gradient( 90deg, transparent 0%, transparent 25%, var(--accent-primary) 68%, var(--accent-primary) 100% );
+    }
+
+    .news-torneo-logo {
+        height: 95px;
+        max-width: 150px;
+    }
+
+    .news-body {
+        padding: 1.25rem 1.25rem 1.75rem 1.25rem;
+    }
+
+    .news-title {
+        font-size: 1.25rem;
+    }
+}
+
+.videos-section {
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 2.5rem 0;
+}

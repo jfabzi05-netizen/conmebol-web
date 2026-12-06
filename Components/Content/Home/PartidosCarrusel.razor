@@ -1,0 +1,58 @@
+﻿@using CONMEBOL_Web.Services
+@inject TorneoApiService ApiService
+@inject IJSRuntime JS
+
+<section class="matches-strip">
+    <div class="matches-strip-inner">
+        <button type="button" class="carousel-arrow arrow-left" @onclick="() => Desplazar(-1)" aria-label="Partidos anteriores">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+        </button>
+
+        <div class="carousel-viewport">
+            <div class="carousel-track" @ref="_trackRef">
+                @if (cargando)
+                {
+                    @for (int i = 0; i < 6; i++)
+                    {
+                        <div class="skeleton-card">
+                            <span class="skeleton-line short"></span>
+                            <span class="skeleton-line"></span>
+                            <span class="skeleton-line"></span>
+                        </div>
+                    }
+                }
+                else if (partidos.Count == 0)
+                {
+                    <div class="empty-strip-msg">
+                        No hay partidos programados.
+                    </div>
+                }
+                else
+                {
+                    @foreach (var p in partidos)
+                    {
+                        <MatchCardCarrusel Partido="p" Href="@($"/{TorneoEfectivo.Slug}/partido/{p.Id}?anio={AnioEfectivo}")" />
+                    }
+                }
+            </div>
+        </div>
+
+        <button type="button" class="carousel-arrow arrow-right" @onclick="() => Desplazar(1)" aria-label="Siguientes partidos">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </button>
+
+        <a href="@($"/{TorneoEfectivo.Slug}/partidos?anio={AnioEfectivo}")" class="btn-all-matches">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <line x1="12" y1="4" x2="12" y2="20"></line>
+                <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span>Ver todos los partidos</span>
+        </a>
+    </div>
+</section>
+

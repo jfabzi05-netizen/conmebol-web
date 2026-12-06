@@ -1,0 +1,126 @@
+.matches-strip {
+    width: 100%;
+    background-color: var(--accent-primary);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 1.8rem 0; /* Aumenta este valor (antes estaba en 0.9rem 0 o 1.15rem 0) */
+}
+
+.matches-strip-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    position: relative;
+}
+
+.carousel-viewport {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 94%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 94%, transparent 100%);
+}
+
+.carousel-track {
+    display: flex;
+    gap: 0.7rem;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding-right: 1.5rem;
+}
+
+    .carousel-track::-webkit-scrollbar {
+        display: none;
+    }
+
+/* Flechas circulares */
+.carousel-arrow {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent-secondary);
+    background-color: transparent;
+    color: var(--accent-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+    .carousel-arrow:hover {
+        background-color: var(--accent-secondary);
+        color: var(--accent-primary);
+    }
+
+/* Botón derecho "Ver todos los partidos" */
+.btn-all-matches {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 1.25rem;
+    border-radius: 9px;
+    border: 1.5px solid var(--accent-secondary);
+    color: var(--accent-secondary);
+    background-color: transparent;
+    text-decoration: none;
+    font-size: 0.86rem;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-left: 0.35rem;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+    .btn-all-matches:hover {
+        background-color: var(--accent-secondary);
+        color: var(--accent-primary);
+    }
+
+.empty-strip-msg {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.86rem;
+    padding: 1rem 0;
+}
+
+/* Skeleton loading */
+.skeleton-card {
+    flex: 0 0 172px;
+    background-color: var(--accent-tertiary);
+    opacity: 0.45;
+    border-radius: 12px;
+    padding: 0.72rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    pointer-events: none;
+}
+
+.skeleton-line {
+    height: 12px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.25);
+}
+
+    .skeleton-line.short {
+        width: 50%;
+        height: 10px;
+    }
+
+@media (max-width: 960px) {
+    .matches-strip-inner {
+        padding: 0 1rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-all-matches {
+        width: 100%;
+        justify-content: center;
+        margin-left: 0;
+        margin-top: 0.5rem;
+    }
+}

@@ -1,0 +1,30 @@
+﻿@page "/{Torneo}/clasificacion"
+@rendermode InteractiveServer
+
+<PageTitle>Clasificación | @NombreTorneo @AnioActual</PageTitle>
+
+<div class="clasificacion-page">
+    <ClasificacionNavbar @bind-EsLiga="_esVistaLiga" />
+
+    <main class="clasificacion-content">
+        <div class="clasificacion-container">
+            @if (_esVistaLiga)
+            {
+                <ClasificacionLiga Tabla="_vistaLiga?.TablaPosiciones ?? []"
+                                   PartidosLiga="PartidosLigaFinalizados"
+                                   Cargando="_cargando"
+                                   FaseLigaDisponible="FaseLigaDisponible" />
+            }
+            else
+            {
+                <ClasificacionFinal TorneoNormalizado="@TorneoNormalizado"
+                                    TablaLiga="_vistaLiga?.TablaPosiciones ?? []"
+                                    VistaFinal="_vistaFinal"
+                                    Cargando="_cargando"
+                                    FaseLigaDisponible="FaseLigaDisponible"
+                                    FaseFinalDisponible="FaseFinalDisponible" />
+            }
+        </div>
+    </main>
+    <BannerSponsor />
+</div>

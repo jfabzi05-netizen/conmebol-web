@@ -1,0 +1,59 @@
+﻿<a href="@Href" class="match-card">
+    <div class="match-equipos">
+        <div class="equipo-linea">
+            @if (!string.IsNullOrEmpty(Partido.Local?.EscudoUrl))
+            {
+                <img src="@Partido.Local.EscudoUrl" alt="@NombreLocal" class="equipo-escudo" />
+            }
+            else
+            {
+                <span class="shield-placeholder" aria-hidden="true"></span>
+            }
+            <span class="equipo-nombre" title="@NombreLocal">
+                @NombreLocal
+            </span>
+        </div>
+
+        <div class="equipo-linea">
+            @if (!string.IsNullOrEmpty(Partido.Visitante?.EscudoUrl))
+            {
+                <img src="@Partido.Visitante.EscudoUrl" alt="@NombreVisitante" class="equipo-escudo" />
+            }
+            else
+            {
+                <span class="shield-placeholder" aria-hidden="true"></span>
+            }
+            <span class="equipo-nombre" title="@NombreVisitante">
+                @NombreVisitante
+            </span>
+        </div>
+    </div>
+
+    <div class="match-derecha">
+        @if (!EsProgramado(Partido.Estado))
+        {
+            <div class="match-marcadores">
+                <span class="marcador">@Partido.GolesLocal</span>
+                <span class="marcador">@Partido.GolesVisitante</span>
+            </div>
+        }
+
+        <div class="match-estado-box">
+            @if (EsEnVivo(Partido.Estado))
+            {
+                <span class="badge-live">● EN VIVO</span>
+                <span class="badge-detalles">Ver detalles</span>
+            }
+            else if (EsFinalizado(Partido.Estado))
+            {
+                <span class="badge-final">FIN</span>
+                <span class="badge-detalles">Ver detalles</span>
+            }
+            else
+            {
+                <span class="badge-hora">@FormatearHora(Partido.FechaHora)</span>
+                <span class="badge-detalles">Ver detalles</span>
+            }
+        </div>
+    </div>
+</a>

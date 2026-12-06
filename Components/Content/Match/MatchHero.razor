@@ -1,0 +1,238 @@
+﻿@inject IJSRuntime JS
+
+<section class="detalle-hero @(EsSudamericana ? "theme-sudamericana" : "theme-libertadores")">
+
+    <div class="detalle-hero-inner">
+
+        <div class="hero-meta-bar">
+            <div class="match-hero-top">
+                <button type="button"
+                        class="hero-back-link"
+                        @onclick="VolverAsync">
+                    <span aria-hidden="true">‹</span>
+                    <span>Volver</span>
+                </button>
+            </div>
+
+            @if (Partido is not null)
+            {
+                <div class="hero-meta-text">
+                    <div class="hero-date-direct"
+                         title="Haz clic para cambiar fecha y hora">
+                        <span>@FormatearFechaCorta(Partido.FechaHora)</span>
+                        <input type="datetime-local"
+                               class="hidden-datetime-picker"
+                               value="@ValorDatetimeLocal"
+                               @onchange="GuardarFechaDirectaAsync"
+                               @onblur="GuardarFechaAlSalirAsync" />
+                    </div>
+
+                    <span class="meta-dot">•</span>
+                    <span>@FormatearInstancia(Partido.Fase, Partido.Jornada)</span>
+                </div>
+            }
+        </div>
+
+        <hr class="hero-divider" />
+
+        @if (Partido is not null)
+        {
+            <div class="hero-stadium">
+                @if (_editandoEstadio)
+                {
+                    <input @ref="_inputEstadioRef"
+                           type="text"
+                           maxlength="120"
+                           class="seamless-stadium-input"
+                           placeholder="Estadio por confirmar"
+                           aria-label="Nombre del estadio"
+                           @bind="_estadioEdit"
+                           @bind:event="oninput"
+                           @onblur="GuardarEstadioDirectoAsync"
+                           @onkeydown="ManejarTeclaEstadioAsync" />
+                }
+                else
+                {
+                    <span class="seamless-stadium-text"
+                          role="button"
+                          tabindex="0"
+                          title="Haz clic para editar el estadio"
+                          @onclick="ActivarEdicionEstadioAsync"
+                          @onkeydown="ManejarTeclaActivarEstadioAsync">
+                        @(string.IsNullOrWhiteSpace(Partido.Estadio) ? "Estadio por confirmar" : Partido.Estadio)
+                    </span>
+                }
+            </div>
+
+            <div class="hero-matchup-band">
+                <div class="hero-matchup">
+                    <div class="matchup-side local">
+                        @if (!string.IsNullOrWhiteSpace(Partido.Local?.Id))
+                        {
+                            <a class="matchup-team-link"
+                               href="@ObtenerUrlEquipo(Partido.Local.Id)"
+                               title="Ver perfil de @NombreLocal">
+                                <span class="matchup-team-name @(EsGanadorLocal ? "winner" : "")">
+                                    @NombreLocal
+                                </span>
+                                <img src="@ObtenerEscudo(Partido.Local.EscudoUrl, Partido.Local.Id)"
+                                     alt="@NombreLocal"
+                                     class="matchup-crest" />
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="matchup-team-name">@NombreLocal</span>
+                            <img src="@ObtenerEscudo(Partido.Local?.EscudoUrl, null)"
+                                 alt="@NombreLocal"
+                                 class="matchup-crest" />
+                        }
+                    </div>
+
+                    <div class="matchup-center">
+                        @if (_editando)
+                        {
+                            <div class="inline-score-editor">
+                                <div class="inline-score-inputs">
+                                    <input type="number"
+                                           min="0"
+                                           max="30"
+                                           class="hero-score-input"
+                                           aria-label="Goles local"
+                                           @bind="_golesLocal" />
+                                    <span class="score-dash">-</span>
+                                    <input type="number"
+                                           min="0"
+                                           max="30"
+                                           class="hero-score-input"
+                                           aria-label="Goles visitante"
+                                           @bind="_golesVisitante" />
+                                </div>
+
+                                @if (PermitePenales)
+                                {
+                                    <div class="inline-penales-row">
+                                        <span class="penales-tag">Pen:</span>
+                                        <input type="number"
+                                               min="0"
+                                               max="30"
+                                               class="hero-penal-input"
+                                               placeholder="L"
+                                               aria-label="Penales local"
+                                               @bind="_penalesLocal" />
+                                        <span class="score-dash">-</span>
+                                        <input type="number"
+                                               min="0"
+                                               max="30"
+                                               class="hero-penal-input"
+                                               placeholder="V"
+                                               aria-label="Penales visitante"
+                                               @bind="_penalesVisitante" />
+                                    </div>
+                                }
+
+                                <div class="inline-editor-actions">
+                                    <button type="button"
+                                            class="btn-inline-save"
+                                            disabled="@Guardando"
+                                            @onclick="ConfirmarGuardadoAsync">
+                                        @(Guardando ? "..." : "Guardar")
+                                    </button>
+                                    <button type="button"
+                                            class="btn-inline-cancel"
+                                            disabled="@Guardando"
+                                            @onclick="CancelarEdicion">
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <button type="button"
+                                    class="matchup-trigger"
+                                    title="Haz clic para registrar o modificar el marcador"
+                                    @onclick="IniciarEdicion">
+                                @if (Partido.Estado == "PROGRAMADO")
+                                {
+                                    <span class="matchup-time">@FormatearHora(Partido.FechaHora)</span>
+                                }
+                                else
+                                {
+                                    <div class="matchup-score">
+                                        <span class="@(EsGanadorLocal ? "winner" : "")">@(Partido.GolesLocal ?? 0)</span>
+                                        <span class="score-dash">-</span>
+                                        <span class="@(EsGanadorVisitante ? "winner" : "")">@(Partido.GolesVisitante ?? 0)</span>
+                                    </div>
+
+                                    @if (Partido.PenalesLocal.HasValue && Partido.PenalesVisitante.HasValue)
+                                    {
+                                        <span class="matchup-penalties">
+                                            (@Partido.PenalesLocal - @Partido.PenalesVisitante pen.)
+                                        </span>
+                                    }
+                                }
+                            </button>
+
+                            @if (Partido.Estado == "EN_VIVO")
+                            {
+                                <span class="matchup-status live">● EN VIVO</span>
+                            }
+                            else if (Partido.Estado == "FINALIZADO")
+                            {
+                                <span class="matchup-status final">Finalizado</span>
+                            }
+                        }
+                    </div>
+
+                    <div class="matchup-side visitante">
+                        @if (!string.IsNullOrWhiteSpace(Partido.Visitante?.Id))
+                        {
+                            <a class="matchup-team-link"
+                               href="@ObtenerUrlEquipo(Partido.Visitante.Id)"
+                               title="Ver perfil de @NombreVisitante">
+                                <img src="@ObtenerEscudo(Partido.Visitante.EscudoUrl, Partido.Visitante.Id)"
+                                     alt="@NombreVisitante"
+                                     class="matchup-crest" />
+                                <span class="matchup-team-name @(EsGanadorVisitante ? "winner" : "")">
+                                    @NombreVisitante
+                                </span>
+                            </a>
+                        }
+                        else
+                        {
+                            <img src="@ObtenerEscudo(Partido.Visitante?.EscudoUrl, null)"
+                                 alt="@NombreVisitante"
+                                 class="matchup-crest" />
+                            <span class="matchup-team-name">@NombreVisitante</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @if (MostrarTabPosiciones || !string.IsNullOrWhiteSpace(TextoTabOtroPartido))
+            {
+                <nav class="hero-subnav" aria-label="Secciones del partido">
+                    @if (MostrarTabPosiciones)
+                    {
+                        <button type="button"
+                                class="subnav-link @(TabActivo == "posiciones" ? "active" : "")"
+                                @onclick='() => SeleccionarTabAsync("posiciones")'>
+                            Posiciones
+                        </button>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(TextoTabOtroPartido))
+                    {
+                        <button type="button"
+                                class="subnav-link @(TabActivo == "otro" ? "active" : "")"
+                                @onclick='() => SeleccionarTabAsync("otro")'>
+                            @TextoTabOtroPartido
+                        </button>
+                    }
+                </nav>
+            }
+        }
+
+    </div>
+</section>

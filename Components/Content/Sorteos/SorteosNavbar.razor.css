@@ -1,0 +1,106 @@
+/* CSS for SorteosNavbar component */
+.sorteos-hero {
+    width: 100%;
+    background-color: var(--accent-primary);
+    color: #FFFFFF;
+    padding: 2rem 1.5rem 0 1.5rem;
+}
+
+.sorteos-hero-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+}
+
+.sorteos-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.sorteos-title {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: -0.3px;
+}
+
+.rondas-strip {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0.15rem 0;
+}
+
+    .rondas-strip::-webkit-scrollbar {
+        display: none;
+    }
+
+.ronda-pill {
+    flex: 0 0 auto;
+    background-color: rgba(0, 0, 0, 0.32);
+    color: rgba(255, 255, 255, 0.85);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 0.55rem 1.25rem;
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+    .ronda-pill:hover {
+        background-color: rgba(255, 255, 255, 0.14);
+        color: #FFFFFF;
+    }
+
+    .ronda-pill.active {
+        background-color: rgba(255, 255, 255, 0.12);
+        border-color: var(--accent-secondary);
+        color: #FFFFFF;
+        font-weight: 700;
+    }
+
+.hero-subnav {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    padding-top: 0.25rem;
+}
+
+.subnav-link {
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 0.75rem 0.1rem;
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.78);
+    cursor: pointer;
+    transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+    .subnav-link:hover {
+        color: #FFFFFF;
+    }
+
+    .subnav-link.active {
+        color: var(--accent-secondary, #FFFFFF);
+        font-weight: 700;
+        border-bottom-color: var(--accent-secondary, #FFFFFF);
+    }
+
+@media (max-width: 860px) {
+    .sorteos-title {
+        font-size: 1.65rem;
+    }
+}

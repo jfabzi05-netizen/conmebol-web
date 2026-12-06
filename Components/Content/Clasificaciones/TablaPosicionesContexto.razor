@@ -1,0 +1,106 @@
+﻿@inject IJSRuntime JS
+
+@if (FilasTabla.Count > 0)
+{
+    <section class="tabla-card">
+        <div class="tabla-scroll-wrapper" style="max-height: @AlturaMaxima;" @ref="_scrollWrapperRef">
+            <table class="liga-table">
+                <thead>
+                    <tr>
+                        <th class="col-pos" aria-label="Posición"></th>
+                        <th class="col-equipo"></th>
+                        <th class="col-num">Partidos</th>
+                        <th class="col-num">Victorias</th>
+                        <th class="col-num">Empates</th>
+                        <th class="col-num">Derrotas</th>
+                        <th class="col-num">A favor</th>
+                        <th class="col-num">En contra</th>
+                        <th class="col-num col-dg">Dif. Goles</th>
+                        <th class="col-num col-pts">Puntos</th>
+                        <th class="col-racha">Últimos resultados</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        string ultimaZonaMostrada = "";
+                    }
+                    @foreach (var fila in FilasTabla)
+                    {
+                        string zonaEquipo = ObtenerZonaEquipo(fila.Posicion);
+                        bool esDestacado = EsEquipoResaltado(fila);
+
+                        @if (!string.IsNullOrEmpty(zonaEquipo) && zonaEquipo != ultimaZonaMostrada)
+                        {
+                            ultimaZonaMostrada = zonaEquipo;
+                            <tr class="zona-divider-row">
+                                <td colspan="11">
+                                    <span class="zona-label">@zonaEquipo</span>
+                                </td>
+                            </tr>
+                        }
+
+                        <tr class="equipo-row @(esDestacado ? "equipo-destacado" : "")">
+                            <td class="col-pos">
+                                <div class="pos-cell-inner">
+                                    <span class="pos-num">@fila.Posicion</span>
+                                    @if (fila.Tendencia > 0)
+                                    {
+                                        <span class="trend-icon up" title="Subió posiciones">▲</span>
+                                    }
+                                    else if (fila.Tendencia < 0)
+                                    {
+                                        <span class="trend-icon down" title="Bajó posiciones">▼</span>
+                                    }
+                                </div>
+                            </td>
+
+                            <td class="col-equipo">
+                                <div class="equipo-info" @onclick="@(() => IrAEquipo(fila.EquipoId))">
+                                    @if (!string.IsNullOrWhiteSpace(fila.EscudoUrl))
+                                    {
+                                        <img src="@fila.EscudoUrl"
+                                             alt="@fila.NombreEquipo"
+                                             class="equipo-escudo"
+                                             loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <span class="equipo-escudo-fallback">@ObtenerIniciales(fila.NombreEquipo)</span>
+                                    }
+                                    <span class="equipo-nombre">@fila.NombreEquipo</span>
+                                </div>
+                            </td>
+
+                            <td class="col-num">@fila.PartidosJugados</td>
+                            <td class="col-num">@fila.Ganados</td>
+                            <td class="col-num">@fila.Empatados</td>
+                            <td class="col-num">@fila.Perdidos</td>
+                            <td class="col-num">@fila.GolesFavor</td>
+                            <td class="col-num">@fila.GolesContra</td>
+                            <td class="col-num">@fila.DiferenciaGoles</td>
+                            <td class="col-num col-pts">@fila.Puntos</td>
+
+                            <td class="col-racha">
+                                <div class="racha-pills">
+                                    @for (int r = 0; r < fila.UltimosResultados.Count; r++)
+                                    {
+                                        var res = fila.UltimosResultados[r];
+                                        bool esUltimo = (r == fila.UltimosResultados.Count - 1);
+                                        <span class="racha-badge @ObtenerClaseResultado(res) @(esUltimo ? "latest" : "")"
+                                              title="@ObtenerTextoResultado(res)">
+                                            @res
+                                        </span>
+                                    }
+                                    @if (fila.UltimosResultados.Count == 0)
+                                    {
+                                        <span class="sin-partidos-racha">—</span>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}

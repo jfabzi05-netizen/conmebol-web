@@ -1,0 +1,43 @@
+﻿@inherits LayoutComponentBase
+@inject NavigationManager Nav
+@implements IDisposable
+
+<CascadingValue Value="TorneoActual">
+    <CascadingValue Name="AnioSeleccionado" Value="AnioActual">
+        <HeadContent>
+            <link rel="icon" type="image/png" href="@($"/{TorneoActual.Slug}/icono.png")" />
+        </HeadContent>
+
+        <div class="app-shell" style="--accent-primary: @TorneoActual.ColorPrimario; --accent-secondary: @TorneoActual.ColorSecundario; --accent-tertiary: @TorneoActual.ColorTerciario;">
+
+            <header style="background-image: url('@TorneoActual.HeaderBgUrl'); background-size: cover; background-position: center;">
+                <Navbar AnioSeleccionado="AnioActual" OnAnioChanged="CambiarAnio" />
+            </header>
+
+            <main>
+                <ErrorBoundary @ref="_errorBoundary">
+                    <ChildContent>
+                        @Body
+                    </ChildContent>
+                    <ErrorContent Context="ex">
+                        <div class="system-error-wrapper">
+                            <div class="system-error-card" role="alert">
+                                <div class="system-error-text">
+                                    <strong>Error del sistema</strong>
+                                    <span>No se pudo conectar con el servidor o procesar la solicitud.</span>
+                                    <small>@ex.Message</small>
+                                </div>
+                                <button type="button" class="system-error-btn" @onclick="RecuperarError">
+                                    Reintentar
+                                </button>
+                            </div>
+                        </div>
+                    </ErrorContent>
+                </ErrorBoundary>
+
+            </main>
+            <PaisesTorneoStrip TorneoSlug="@TorneoActual.Slug" />
+            <Footer />
+        </div>
+    </CascadingValue>
+</CascadingValue>

@@ -1,0 +1,139 @@
+﻿<div class="tabla-card">
+    <div class="tabla-card-header">
+        <div class="segmented-switch" role="tablist" aria-label="Modo de visualización">
+            <button type="button"
+                    class="segment-btn @(_esModoCompleto ? "active" : "")"
+                    @onclick="() => _esModoCompleto = true">
+                Completo
+            </button>
+            <button type="button"
+                    class="segment-btn @(!_esModoCompleto ? "active" : "")"
+                    @onclick="() => _esModoCompleto = false">
+                Criterios de desempate
+            </button>
+        </div>
+    </div>
+
+    @if (_esModoCompleto)
+    {
+        <div class="tabla-scroll-wrapper">
+            <table class="liga-table">
+                <thead>
+                    <tr>
+                        <th class="col-pos" aria-label="Posición"></th>
+                        <th class="col-equipo"></th>
+                        <th class="col-num">Partidos</th>
+                        <th class="col-num">Victorias</th>
+                        <th class="col-num">Empates</th>
+                        <th class="col-num">Derrotas</th>
+                        <th class="col-num">A favor</th>
+                        <th class="col-num">En contra</th>
+                        <th class="col-num col-dg">Dif. Goles</th>
+                        <th class="col-num col-pts">Puntos</th>
+                        <th class="col-racha">Últimos resultados</th>
+                    </tr>
+                </thead>
+                @if (!Cargando && Tabla.Count > 0)
+                {
+                    <tbody>
+                        @for (int idx = 0; idx < Tabla.Count; idx++)
+                        {
+                            var fila = Tabla[idx];
+                            int pos = fila.Posicion > 0 ? fila.Posicion : idx + 1;
+                            string zonaEtiqueta = ObtenerEtiquetaZona(pos);
+                            var racha = ObtenerRachaEquipo(fila.Equipo.Id);
+                            int tendencia = ObtenerTendenciaEquipo(fila.Equipo.Id);
+
+                            @if (!string.IsNullOrEmpty(zonaEtiqueta))
+                            {
+                                <tr class="zona-divider-row">
+                                    <td colspan="11">
+                                        <span class="zona-label">@zonaEtiqueta</span>
+                                    </td>
+                                </tr>
+                            }
+
+                            <tr class="equipo-row">
+                                <td class="col-pos">
+                                    <div class="pos-cell-inner">
+                                        <span class="pos-num">@pos</span>
+                                        @if (tendencia > 0)
+                                        {
+                                            <span class="trend-icon up" title="Subió posiciones">▲</span>
+                                        }
+                                        else if (tendencia < 0)
+                                        {
+                                            <span class="trend-icon down" title="Bajó posiciones">▼</span>
+                                        }
+                                    </div>
+                                </td>
+
+                                <td class="col-equipo">
+                                    <div class="equipo-info" @onclick="@(() => IrAEquipo(fila.Equipo.Id))">
+                                        @if (!string.IsNullOrWhiteSpace(fila.Equipo.EscudoUrl))
+                                        {
+                                            <img src="@fila.Equipo.EscudoUrl"
+                                                 alt="@fila.Equipo.Nombre"
+                                                 class="equipo-escudo"
+                                                 loading="lazy" />
+                                        }
+                                        else
+                                        {
+                                            <span class="equipo-escudo-fallback">@ObtenerIniciales(fila.Equipo.Nombre)</span>
+                                        }
+                                        <span class="equipo-nombre">@fila.Equipo.Nombre</span>
+                                    </div>
+                                </td>
+
+                                <td class="col-num">@fila.Pj</td>
+                                <td class="col-num">@fila.Pg</td>
+                                <td class="col-num">@fila.Pe</td>
+                                <td class="col-num">@fila.Pp</td>
+                                <td class="col-num">@fila.Gf</td>
+                                <td class="col-num">@fila.Gc</td>
+                                <td class="col-num">@fila.Dg</td>
+                                <td class="col-num col-pts">@fila.Pts</td>
+
+                                <td class="col-racha">
+                                    <div class="racha-pills">
+                                        @for (int r = 0; r < racha.Count; r++)
+                                        {
+                                            var res = racha[r];
+                                            bool esUltimo = (r == racha.Count - 1);
+                                            <span class="racha-badge @ObtenerClaseResultado(res) @(esUltimo ? "latest" : "")"
+                                                  title="@ObtenerTextoResultado(res)">
+                                                @res
+                                            </span>
+                                        }
+                                        @if (racha.Count == 0)
+                                        {
+                                            <span class="sin-partidos-racha">—</span>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                }
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="desempate-panel">
+            <p class="desempate-intro">
+                Si dos o más equipos terminan empatados en puntos al finalizar las 8 jornadas de la Fase de Liga, la posición se determina siguiendo este orden estricto:
+            </p>
+            <ol class="desempate-list">
+                <li><strong>Mayor diferencia de goles</strong> en todos los partidos de la Fase de Liga.</li>
+                <li><strong>Mayor cantidad de goles marcados</strong> en todos los partidos de la Fase de Liga.</li>
+                <li><strong>Mayor cantidad de goles marcados como visitante</strong> en la Fase de Liga.</li>
+                <li><strong>Mayor cantidad de victorias</strong> en la Fase de Liga.</li>
+                <li><strong>Mayor cantidad de victorias como visitante</strong> en la Fase de Liga.</li>
+                <li><strong>Mayor cantidad de puntos obtenidos colectivamente</strong> por los 8 rivales enfrentados en la Fase de Liga.</li>
+                <li><strong>Mejor diferencia de goles colectiva</strong> de los 8 rivales enfrentados en la Fase de Liga.</li>
+                <li><strong>Mejor posición en el Ranking de Clubes CONMEBOL</strong> utilizado para el sorteo de la temporada.</li>
+            </ol>
+        </div>
+    }
+</div>

@@ -1,0 +1,409 @@
+﻿<div class="bracket-wrapper">
+    <div class="bracket-headers">
+        <div class="bh-col">PLAY-OFF</div>
+        <div class="bh-col">OCTAVOS</div>
+        <div class="bh-col">CUARTOS</div>
+        <div class="bh-col">SEMIFINALES</div>
+    </div>
+
+    <div class="bracket-scroll">
+        <div class="bracket-canvas">
+
+            <!-- MITAD SUPERIOR: RUTA IZQUIERDA -->
+            <div class="bracket-half top-half">
+                <div class="route-rail">
+                    <span class="route-line"></span>
+                    <span class="route-text">RUTA IZQUIERDA</span>
+                    <span class="route-line"></span>
+                </div>
+
+                <!-- COL 1: PLAY-OFF -->
+                <div class="round-col col-playoff">
+                    @for (int i = 0; i < 4; i++)
+                    {
+                        var par = ParesSorteoPlayoff[i];
+                        var llave = ObtenerLlave("PLAYOFF", i);
+
+                        <div class="match-slot playoff-pair-slot">
+                            <div class="playoff-pair-stack">
+                                @if (_haySorteoDefinido && llave is not null)
+                                {
+                                    @RenderSlotPlayoff(llave.EquipoA, llave.ProyeccionA, par.Superior)
+                                    @RenderSlotPlayoff(llave.EquipoB, llave.ProyeccionB, par.Inferior)
+                                }
+                                else
+                                {
+                                    @RenderParejaProyectada(par.Superior)
+                                    @RenderParejaProyectada(par.Inferior)
+                                }
+                            </div>
+                            <div class="bracket-joiner playoff-joiner"></div>
+                        </div>
+                    }
+                </div>
+
+                <!-- COL 2: OCTAVOS DE FINAL -->
+                <div class="round-col col-octavos">
+                    @for (int i = 0; i < 4; i++)
+                    {
+                        var llave = ObtenerLlave("OCTAVOS", i);
+                        <div class="match-slot octavos-slot">
+                            <div class="octavos-pair">
+                                @if (_haySorteoDefinido && llave?.EquipoA is not null)
+                                {
+                                    @RenderTarjetaEquipoUnico(BuscarPosicion(llave.EquipoA.Id), llave.EquipoA.Nombre, llave.EquipoA.EscudoUrl)
+                                }
+                                else
+                                {
+                                    <div class="bracket-card placeholder-card">
+                                        <span class="seed-num" aria-hidden="true"></span>
+                                        <span class="shield-placeholder"></span>
+                                        <span class="placeholder-text">@(llave?.ProyeccionA?.EtiquetaPlaceholder ?? "Ganador del play-off")</span>
+                                    </div>
+                                }
+
+                                @if (_haySorteoDefinido && llave?.EquipoB is not null)
+                                {
+                                    @RenderTarjetaEquipoUnico(BuscarPosicion(llave.EquipoB.Id), llave.EquipoB.Nombre, llave.EquipoB.EscudoUrl)
+                                }
+                                else
+                                {
+                                    @RenderParejaProyectada(ParejasTop8[i])
+                                }
+                            </div>
+                            <div class="bracket-joiner octavos-inner-joiner"></div>
+                            <div class="bracket-joiner octavos-to-cuartos @(i % 2 == 0 ? "to-down" : "to-up")"></div>
+                        </div>
+                    }
+                </div>
+
+                <!-- COL 3: CUARTOS DE FINAL -->
+                <div class="round-col col-cuartos">
+                    @for (int i = 0; i < 2; i++)
+                    {
+                        var llave = ObtenerLlave("CUARTOS", i);
+                        <div class="match-slot cuartos-slot">
+                            <div class="connector-left"></div>
+                            @RenderTarjetaSerieDefinida(llave)
+                            <div class="bracket-joiner cuartos-to-semis @(i % 2 == 0 ? "to-down" : "to-up")"></div>
+                        </div>
+                    }
+                </div>
+
+                <!-- COL 4: SEMIFINALES -->
+                <div class="round-col col-semis">
+                    @{
+                        var llaveSemi1 = ObtenerLlave("SEMIFINAL", 0);
+                    }
+                    <div class="match-slot semis-slot">
+                        <div class="connector-left"></div>
+                        @RenderTarjetaSerieDefinida(llaveSemi1)
+                        <div class="bracket-joiner semis-to-final to-final-down"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BLOQUE CENTRAL DE LA FINAL -->
+            <div class="final-center-block">
+                @if (!string.IsNullOrWhiteSpace(ImagenTrofeo))
+                {
+                    <div class="trophy-showcase">
+                        <img src="@ImagenTrofeo" alt="@EtiquetaTrofeo" class="trophy-img" />
+                    </div>
+                }
+
+                @{
+                    var llaveFinal = ObtenerLlave("FINAL", 0);
+                }
+                <div class="final-match-box">
+                    @RenderTarjetaSerieDefinida(llaveFinal, esFinal: true)
+                </div>
+            </div>
+
+            <!-- MITAD INFERIOR: RUTA DERECHA -->
+            <div class="bracket-half bottom-half">
+                <div class="route-rail">
+                    <span class="route-line"></span>
+                    <span class="route-text">RUTA DERECHA</span>
+                    <span class="route-line"></span>
+                </div>
+
+                <!-- COL 1: PLAY-OFF -->
+                <div class="round-col col-playoff">
+                    @for (int i = 4; i < 8; i++)
+                    {
+                        var par = ParesSorteoPlayoff[i];
+                        var llave = ObtenerLlave("PLAYOFF", i);
+
+                        <div class="match-slot playoff-pair-slot">
+                            <div class="playoff-pair-stack">
+                                @if (_haySorteoDefinido && llave is not null)
+                                {
+                                    @RenderSlotPlayoff(llave.EquipoA, llave.ProyeccionA, par.Superior)
+                                    @RenderSlotPlayoff(llave.EquipoB, llave.ProyeccionB, par.Inferior)
+                                }
+                                else
+                                {
+                                    @RenderParejaProyectada(par.Superior)
+                                    @RenderParejaProyectada(par.Inferior)
+                                }
+                            </div>
+                            <div class="bracket-joiner playoff-joiner"></div>
+                        </div>
+                    }
+                </div>
+
+                <!-- COL 2: OCTAVOS DE FINAL -->
+                <div class="round-col col-octavos">
+                    @for (int i = 4; i < 8; i++)
+                    {
+                        var llave = ObtenerLlave("OCTAVOS", i);
+                        <div class="match-slot octavos-slot">
+                            <div class="octavos-pair">
+                                @if (_haySorteoDefinido && llave?.EquipoA is not null)
+                                {
+                                    @RenderTarjetaEquipoUnico(BuscarPosicion(llave.EquipoA.Id), llave.EquipoA.Nombre, llave.EquipoA.EscudoUrl)
+                                }
+                                else
+                                {
+                                    <div class="bracket-card placeholder-card">
+                                        <span class="seed-num" aria-hidden="true"></span>
+                                        <span class="shield-placeholder"></span>
+                                        <span class="placeholder-text">@(llave?.ProyeccionA?.EtiquetaPlaceholder ?? "Ganador del play-off")</span>
+                                    </div>
+                                }
+
+                                @if (_haySorteoDefinido && llave?.EquipoB is not null)
+                                {
+                                    @RenderTarjetaEquipoUnico(BuscarPosicion(llave.EquipoB.Id), llave.EquipoB.Nombre, llave.EquipoB.EscudoUrl)
+                                }
+                                else
+                                {
+                                    @RenderParejaProyectada(ParejasTop8[i])
+                                }
+                            </div>
+                            <div class="bracket-joiner octavos-inner-joiner"></div>
+                            <div class="bracket-joiner octavos-to-cuartos @(i % 2 == 0 ? "to-down" : "to-up")"></div>
+                        </div>
+                    }
+                </div>
+
+                <!-- COL 3: CUARTOS DE FINAL -->
+                <div class="round-col col-cuartos">
+                    @for (int i = 2; i < 4; i++)
+                    {
+                        var llave = ObtenerLlave("CUARTOS", i);
+                        <div class="match-slot cuartos-slot">
+                            <div class="connector-left"></div>
+                            @RenderTarjetaSerieDefinida(llave)
+                            <div class="bracket-joiner cuartos-to-semis @(i % 2 == 0 ? "to-down" : "to-up")"></div>
+                        </div>
+                    }
+                </div>
+
+                <!-- COL 4: SEMIFINALES -->
+                <div class="round-col col-semis">
+                    @{
+                        var llaveSemi2 = ObtenerLlave("SEMIFINAL", 1);
+                    }
+                    <div class="match-slot semis-slot">
+                        <div class="connector-left"></div>
+                        @RenderTarjetaSerieDefinida(llaveSemi2)
+                        <div class="bracket-joiner semis-to-final to-final-up"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@code {
+    private RenderFragment RenderSlotPlayoff(
+        EquipoResumenDto? equipoDefinido,
+        ProyeccionSlotDto? proyeccionBackend,
+        (int PosA, int PosB) fallbackPar)
+    {
+        if (equipoDefinido is not null)
+        {
+            return RenderTarjetaEquipoUnico(BuscarPosicion(equipoDefinido.Id), equipoDefinido.Nombre, equipoDefinido.EscudoUrl);
+        }
+
+        if (proyeccionBackend is { Candidato1: not null, Candidato2: not null })
+        {
+            return RenderParejaDesdeDto(proyeccionBackend.Candidato1, proyeccionBackend.Candidato2);
+        }
+
+        return RenderParejaProyectada(fallbackPar);
+    }
+
+    private RenderFragment RenderParejaDesdeDto(EquipoResumenDto eq1, EquipoResumenDto eq2) => __builder =>
+    {
+        int? pos1 = BuscarPosicion(eq1.Id);
+        int? pos2 = BuscarPosicion(eq2.Id);
+
+        <div class="split-pill-pair seeded">
+            <div class="split-team" title="@eq1.Nombre">
+                <span class="seed-num">@(pos1?.ToString() ?? "")</span>
+                @if (!string.IsNullOrWhiteSpace(eq1.EscudoUrl))
+                {
+                    <img src="@eq1.EscudoUrl" alt="@eq1.Nombre" class="mini-escudo" />
+                }
+                else
+                {
+                    <span class="shield-placeholder sm"></span>
+                }
+                <span class="team-code">@ObtenerCodigoEquipo(eq1)</span>
+            </div>
+
+            <span class="center-badge or">o</span>
+
+            <div class="split-team" title="@eq2.Nombre">
+                <span class="seed-num">@(pos2?.ToString() ?? "")</span>
+                @if (!string.IsNullOrWhiteSpace(eq2.EscudoUrl))
+                {
+                    <img src="@eq2.EscudoUrl" alt="@eq2.Nombre" class="mini-escudo" />
+                }
+                else
+                {
+                    <span class="shield-placeholder sm"></span>
+                }
+                <span class="team-code">@ObtenerCodigoEquipo(eq2)</span>
+            </div>
+        </div>
+    };
+
+    private RenderFragment RenderParejaProyectada((int PosA, int PosB) pareja) => __builder =>
+    {
+        EquipoSeedInfo? eqA = null;
+        EquipoSeedInfo? eqB = null;
+
+        if (_hayPosiciones)
+        {
+            _tablaPorPosicion.TryGetValue(pareja.PosA, out eqA);
+            _tablaPorPosicion.TryGetValue(pareja.PosB, out eqB);
+        }
+
+        <div class="split-pill-pair @(_hayPosiciones ? "seeded" : "ghost")">
+            <div class="split-team" title="@(eqA?.Nombre)">
+                @if (_hayPosiciones && eqA is not null)
+                {
+                    <span class="seed-num">@eqA.Posicion</span>
+                    @if (!string.IsNullOrWhiteSpace(eqA.EscudoUrl))
+                    {
+                        <img src="@eqA.EscudoUrl" alt="@eqA.Nombre" class="mini-escudo" />
+                    }
+                    else
+                    {
+                        <span class="shield-placeholder sm"></span>
+                    }
+                    <span class="team-code">@eqA.Codigo</span>
+                }
+                else
+                {
+                    <span class="seed-num ghost-text" aria-hidden="true">@pareja.PosA</span>
+                    <span class="shield-placeholder sm" aria-hidden="true"></span>
+                    <span class="team-code ghost-text" aria-hidden="true">TBD</span>
+                }
+            </div>
+
+            <span class="center-badge or">o</span>
+
+            <div class="split-team" title="@(eqB?.Nombre)">
+                @if (_hayPosiciones && eqB is not null)
+                {
+                    <span class="seed-num">@eqB.Posicion</span>
+                    @if (!string.IsNullOrWhiteSpace(eqB.EscudoUrl))
+                    {
+                        <img src="@eqB.EscudoUrl" alt="@eqB.Nombre" class="mini-escudo" />
+                    }
+                    else
+                    {
+                        <span class="shield-placeholder sm"></span>
+                    }
+                    <span class="team-code">@eqB.Codigo</span>
+                }
+                else
+                {
+                    <span class="seed-num ghost-text" aria-hidden="true">@pareja.PosB</span>
+                    <span class="shield-placeholder sm" aria-hidden="true"></span>
+                    <span class="team-code ghost-text" aria-hidden="true">TBD</span>
+                }
+            </div>
+        </div>
+    };
+
+    private RenderFragment RenderTarjetaEquipoUnico(int? posicion, string nombre, string? escudoUrl) => __builder =>
+    {
+        <div class="bracket-card placeholder-card" title="@nombre">
+            <span class="seed-num">@(posicion?.ToString() ?? "")</span>
+            @if (!string.IsNullOrWhiteSpace(escudoUrl))
+            {
+                <img src="@escudoUrl" alt="@nombre" class="mini-escudo" />
+            }
+            else
+            {
+                <span class="shield-placeholder"></span>
+            }
+            <span class="big-team-name">@nombre</span>
+        </div>
+    };
+
+    private RenderFragment RenderTarjetaSerieDefinida(LlaveEliminatoriaDto? llave, bool esFinal = false) => __builder =>
+    {
+        var eq1 = llave?.EquipoA;
+        var eq2 = llave?.EquipoB;
+        string ph1 = llave?.ProyeccionA?.EtiquetaPlaceholder ?? "¿?";
+        string ph2 = llave?.ProyeccionB?.EtiquetaPlaceholder ?? "¿?";
+
+        <div class="bracket-card big-series-card @(esFinal ? "final-card" : "")">
+            @if (eq1 is not null)
+            {
+                <div class="big-series-row" title="@eq1.Nombre">
+                    <span class="seed-num">@(BuscarPosicion(eq1.Id)?.ToString() ?? "")</span>
+                    @if (!string.IsNullOrWhiteSpace(eq1.EscudoUrl))
+                    {
+                        <img src="@eq1.EscudoUrl" alt="@eq1.Nombre" class="mini-escudo" />
+                    }
+                    else
+                    {
+                        <span class="shield-placeholder"></span>
+                    }
+                    <span class="big-team-name">@eq1.Nombre</span>
+                </div>
+            }
+            else
+            {
+                <div class="big-series-row unknown">
+                    <span class="seed-num" aria-hidden="true"></span>
+                    <span class="shield-placeholder"></span>
+                    <span class="unknown-text">@ph1</span>
+                </div>
+            }
+
+            @if (eq2 is not null)
+            {
+                <div class="big-series-row" title="@eq2.Nombre">
+                    <span class="seed-num">@(BuscarPosicion(eq2.Id)?.ToString() ?? "")</span>
+                    @if (!string.IsNullOrWhiteSpace(eq2.EscudoUrl))
+                    {
+                        <img src="@eq2.EscudoUrl" alt="@eq2.Nombre" class="mini-escudo" />
+                    }
+                    else
+                    {
+                        <span class="shield-placeholder"></span>
+                    }
+                    <span class="big-team-name">@eq2.Nombre</span>
+                </div>
+            }
+            else
+            {
+                <div class="big-series-row unknown">
+                    <span class="seed-num" aria-hidden="true"></span>
+                    <span class="shield-placeholder"></span>
+                    <span class="unknown-text">@ph2</span>
+                </div>
+            }
+        </div>
+    };
+}

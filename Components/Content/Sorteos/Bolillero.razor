@@ -1,0 +1,49 @@
+﻿@using CONMEBOL_Web.Models
+
+<article class="system-card bolillero-card">
+    <div class="card-header">
+        <h3 class="card-title @(MostrarContenido ? "" : "ghost-text")" aria-hidden="@(!MostrarContenido)">
+            @Titulo
+        </h3>
+    </div>
+
+    <ul class="clubes-list">
+        @if (MostrarContenido)
+        {
+            @foreach (var club in Clubes!)
+            {
+                <li class="club-row">
+                    <img src="@ObtenerEscudo(club.EscudoUrl, club.Id)"
+                         alt="@club.Nombre"
+                         class="club-logo"
+                         loading="lazy" />
+                    <span class="club-name">@club.Nombre</span>
+                </li>
+            }
+        }
+        else
+        {
+            @for (int i = 0; i < FilasFantasma; i++)
+            {
+                <li class="club-row" aria-hidden="true">
+                    <span class="shield-placeholder"></span>
+                    <span class="club-name ghost-text">Club Participante</span>
+                </li>
+            }
+        }
+    </ul>
+</article>
+
+@code {
+    [Parameter] public string Titulo { get; set; } = "Bolillero";
+    [Parameter] public List<EquipoResumenDto>? Clubes { get; set; }
+    [Parameter] public bool Cargando { get; set; }
+    [Parameter] public int FilasFantasma { get; set; } = 6;
+
+    private bool MostrarContenido => !Cargando && Clubes is { Count: > 0 };
+
+    private static string ObtenerEscudo(string? escudoUrl, string? id)
+        => !string.IsNullOrWhiteSpace(escudoUrl)
+            ? escudoUrl
+            : $"/equipos/{(id ?? "default").ToLowerInvariant()}.png";
+}

@@ -1,0 +1,135 @@
+/* CSS for SorteoLiga component */
+.liga-cards-stack {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.35rem;
+}
+
+.uefa-club-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
+    overflow: hidden;
+    padding: 1.25rem 1.35rem 1.4rem 1.35rem;
+}
+
+.uefa-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.uefa-main-logo {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.uefa-main-name {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1F2937;
+}
+
+.uefa-rivales-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 1.35rem;
+    column-gap: 0.65rem;
+}
+
+.uefa-rival-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    transition: transform 0.15s ease;
+}
+
+    .uefa-rival-item:hover {
+        transform: translateY(-2px);
+    }
+
+.uefa-logo-wrapper {
+    position: relative;
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.5rem;
+}
+
+/* Mismo tamaño de escudo que en Equipos.razor.css */
+.uefa-rival-logo {
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+}
+
+.condicion-badge {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+    .condicion-badge.local {
+        background-color: #16A34A;
+    }
+
+    .condicion-badge.visita {
+        background-color: #0284C7;
+    }
+
+/* Misma tipografía y tamaño que .uefa-team-name en Equipos.razor.css */
+.uefa-rival-name {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: #111827;
+    line-height: 1.25;
+    max-width: 115px;
+}
+
+/* Misma tipografía y tamaño que .uefa-team-country en Equipos.razor.css */
+.uefa-rival-bombo {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: #6B7280;
+    margin-top: 0.18rem;
+    letter-spacing: 0.3px;
+}
+
+@media (max-width: 1024px) {
+    .liga-cards-stack {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .uefa-club-card {
+        padding: 1.15rem;
+    }
+
+    .uefa-rivales-grid {
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: 1.25rem;
+    }
+
+    .uefa-rival-logo {
+        width: 46px;
+        height: 46px;
+    }
+}

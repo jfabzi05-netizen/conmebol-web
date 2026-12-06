@@ -1,0 +1,53 @@
+﻿@using CONMEBOL_Web.Models
+
+@if (RondaSeleccionada is not ("FASE_PREVIA" or "FASE_LIGA" or "FASE_FINAL"))
+{
+    <div class="state-card">
+        <h3>Bolilleros no disponibles para esta ronda</h3>
+        <p>Esta instancia se define directamente por el cuadro eliminatorio.</p>
+    </div>
+}
+else
+{
+    <div class="bolilleros-grid">
+        @foreach (var numeroBombo in NumerosBolillerosEsperados)
+        {
+            var clubesBombo = (!Cargando && BombosActivos is not null && BombosActivos.TryGetValue(numeroBombo, out var lista))
+                ? lista
+                : null;
+
+            <Bolillero Titulo="@($"Bolillero {numeroBombo}")"
+                       Clubes="clubesBombo"
+                       Cargando="@Cargando"
+                       FilasFantasma="@FilasPorBolillero" />
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public VistaSorteosDto? Vista { get; set; }
+    [Parameter] public string RondaSeleccionada { get; set; } = "FASE_PREVIA";
+    [Parameter] public bool Cargando { get; set; }
+
+    private Dictionary<int, List<EquipoResumenDto>>? BombosActivos => RondaSeleccionada switch
+    {
+        "FASE_PREVIA" => Vista?.BombosPrevia,
+        "FASE_LIGA" => Vista?.BombosLiga,
+        "FASE_FINAL" => Vista?.BombosFinal,
+        _ => null
+    };
+
+    private IEnumerable<int> NumerosBolillerosEsperados =>
+        (!Cargando && BombosActivos is { Count: > 0 })
+            ? BombosActivos.Keys.OrderBy(k => k)
+            : RondaSeleccionada == "FASE_LIGA"
+                ? Enumerable.Range(1, 4)
+                : Enumerable.Range(1, 2);
+
+    private int FilasPorBolillero => RondaSeleccionada switch
+    {
+        "FASE_LIGA" => 8,
+        "FASE_FINAL" => 8,
+        _ => 6
+    };
+}

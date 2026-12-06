@@ -1,0 +1,59 @@
+﻿<footer class="site-footer">
+    @if (_sponsorsUrls.Count > 0)
+    {
+        <div class="footer-sponsors">
+            <h3 class="sponsors-heading">SPONSORS OFICIALES</h3>
+            <div class="sponsors-list">
+                @foreach (var sponsorUrl in _sponsorsUrls)
+                {
+                    <div class="sponsor-badge">
+                        <img src="@sponsorUrl" alt="Sponsor oficial @Torneo.Nombre" class="sponsor-logo-img" />
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="footer-inner">
+
+        <!-- Columna 1: Logo vertical centrado -->
+        <div class="footer-brand">
+            <NavLink href="@($"/{Torneo.Slug}")" Match="NavLinkMatch.All" aria-label="@Torneo.Nombre">
+                <img src="@Torneo.LogoUrl" alt="@Torneo.Nombre" class="footer-logo-img" />
+            </NavLink>
+        </div>
+
+        <!-- Columna 2: DESCUBRE (1 sola columna) -->
+        <div class="footer-section">
+            <h3 class="footer-heading">DESCUBRE</h3>
+            <div class="footer-links-col">
+                <NavLink href="@($"/{Torneo.Slug}/partidos")" class="footer-link">Partidos</NavLink>
+                <NavLink href="@($"/{Torneo.Slug}/sorteos")" class="footer-link">Sorteos</NavLink>
+                <NavLink href="@($"/{Torneo.Slug}/clasificacion")" class="footer-link">Clasificación</NavLink>
+                <NavLink href="@($"/{Torneo.Slug}/equipos")" class="footer-link">Equipos</NavLink>
+            </div>
+        </div>
+
+        <!-- Columna 3: VISITE TAMBIÉN -->
+        <div class="footer-section">
+            <h3 class="footer-heading">VISITE TAMBIÉN</h3>
+            <div class="footer-links-col">
+                <NavLink href="/libertadores" class="footer-link switch-link">CONMEBOL Libertadores</NavLink>
+                <NavLink href="/sudamericana" class="footer-link switch-link">CONMEBOL Sudamericana</NavLink>
+            </div>
+        </div>
+
+        <!-- Columna 4: Trofeo a la derecha -->
+        <div class="footer-trophy">
+            <img src="@Torneo.Trofeo" alt="Trofeo @Torneo.Nombre" class="footer-trophy-img" />
+        </div>
+
+    </div>
+
+    <!-- Frase de Copyright inferior -->
+    <div class="footer-bottom">
+        <p class="footer-copyright">
+            © @DateTime.Now.Year @Torneo.Nombre — Todos los derechos reservados.
+        </p>
+    </div>
+</footer>

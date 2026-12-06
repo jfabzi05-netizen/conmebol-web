@@ -1,0 +1,38 @@
+﻿<div class="fixture-single-container">
+    @if (Cargando)
+    {
+        <div class="fixture-single-list">
+            @for (int i = 0; i < CantidadSkeletons; i++)
+            {
+                <div class="match-card-skeleton"></div>
+            }
+        </div>
+    }
+    else if (!GruposPorFecha.Any())
+    {
+        <div class="empty-fixture-card">
+            <p>@MensajeVacio</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var grupo in GruposPorFecha)
+        {
+            <section class="fecha-group">
+                <h2 class="fecha-heading">@grupo.FechaTexto</h2>
+                @if (!string.IsNullOrWhiteSpace(grupo.Subtitulo))
+                {
+                    <p class="instancia-sub">@grupo.Subtitulo</p>
+                }
+
+                <div class="fixture-single-list">
+                    @foreach (var partido in grupo.Partidos)
+                    {
+                        <MatchCard Partido="partido"
+                                   Href="@($"/{TorneoSlug}/partido/{partido.Id}?anio={Anio}")" />
+                    }
+                </div>
+            </section>
+        }
+    }
+</div>

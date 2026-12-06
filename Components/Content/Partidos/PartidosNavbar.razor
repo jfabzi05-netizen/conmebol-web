@@ -1,0 +1,45 @@
+﻿@inject IJSRuntime JS
+
+<section class="partidos-hero">
+    <div class="partidos-hero-inner">
+        <div class="partidos-top-bar">
+            <h1 class="partidos-title">Partidos y resultados</h1>
+        </div>
+
+        @if (Instancias.Count > 0)
+        {
+            <div class="instancias-strip-wrapper">
+                <button type="button"
+                        class="nav-arrow-btn"
+                        aria-label="Anterior"
+                        disabled="@(IndiceSeleccionado <= 0)"
+                        @onclick="() => MoverInstancia(-1)">
+                    &#8249;
+                </button>
+
+                <div class="instancias-strip" role="tablist" aria-label="Seleccionar fase y jornada">
+                    @for (int i = 0; i < Instancias.Count; i++)
+                    {
+                        var index = i;
+                        var item = Instancias[index];
+                        <button type="button"
+                                role="tab"
+                                aria-selected="@(IndiceSeleccionado == index)"
+                                class="instancia-pill @(IndiceSeleccionado == index ? "active" : "")"
+                                @onclick="() => SeleccionarInstancia(index)">
+                            @item.Etiqueta
+                        </button>
+                    }
+                </div>
+
+                <button type="button"
+                        class="nav-arrow-btn"
+                        aria-label="Siguiente"
+                        disabled="@(IndiceSeleccionado >= Instancias.Count - 1)"
+                        @onclick="() => MoverInstancia(1)">
+                    &#8250;
+                </button>
+            </div>
+        }
+    </div>
+</section>

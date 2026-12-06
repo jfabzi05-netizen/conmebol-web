@@ -1,0 +1,89 @@
+/* CSS for Match component */
+.detalle-page {
+    width: 100%;
+    font-family: var(--font-ui);
+    color: #1A2530;
+}
+
+.detalle-content {
+    width: 100%;
+    background-color: #EFF1F6;
+    padding: 2.25rem 0 4rem 0;
+    min-height: 55vh;
+}
+
+.detalle-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+.detalle-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+}
+
+.detalle-narrow {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.otro-partido-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.section-heading {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.state-card {
+    max-width: 760px;
+    margin: 0 auto;
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: #5A6275;
+}
+
+.alert-card {
+    max-width: 760px;
+    margin: 0 auto 1.5rem auto;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    font-size: 0.92rem;
+}
+
+    .alert-card.error {
+        background-color: #FEF2F2;
+        border: 1px solid #FECACA;
+        color: #991B1B;
+    }
+
+.fixture-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.15rem;
+}
+
+.match-card-skeleton {
+    height: 102px;
+    background-color: #FFFFFF;
+    border-radius: 14px;
+    border: 1px solid #E5E7EB;
+    opacity: 0.7;
+}
+
+@media (max-width: 860px) {
+    .fixture-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,54 @@
+﻿<section class="paises-strip" aria-label="Federaciones participantes">
+    <div class="paises-strip-inner">
+        @foreach (var pais in PaisesVisibles)
+        {
+            <img src="@($"/paises/{pais.Codigo}.png")"
+                 alt="@pais.Nombre"
+                 title="@pais.Nombre"
+                 class="pais-flag"
+                 loading="lazy" />
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter] public string TorneoSlug { get; set; } = "libertadores";
+
+    private sealed record PaisItem(string Codigo, string Nombre);
+
+    private bool EsLibertadores =>
+        string.Equals(TorneoSlug?.Trim(), "libertadores", StringComparison.OrdinalIgnoreCase);
+
+    private IEnumerable<PaisItem> PaisesVisibles =>
+        EsLibertadores ? PaisesLibertadores : PaisesSudamericana;
+
+    private static readonly PaisItem[] PaisesSudamericana =
+    [
+        new("ARG", "Argentina"),
+        new("BOL", "Bolivia"),
+        new("BRA", "Brasil"),
+        new("CHI", "Chile"),
+        new("COL", "Colombia"),
+        new("ECU", "Ecuador"),
+        new("PAR", "Paraguay"),
+        new("PER", "Perú"),
+        new("URU", "Uruguay"),
+        new("VEN", "Venezuela")
+    ];
+
+    private static readonly PaisItem[] PaisesLibertadores =
+    [
+        new("ARG", "Argentina"),
+        new("BOL", "Bolivia"),
+        new("BRA", "Brasil"),
+        new("CHI", "Chile"),
+        new("COL", "Colombia"),
+        new("ECU", "Ecuador"),
+        new("USA", "Estados Unidos"),
+        new("MEX", "México"),
+        new("PAR", "Paraguay"),
+        new("PER", "Perú"),
+        new("URU", "Uruguay"),
+        new("VEN", "Venezuela")
+    ];
+}

@@ -1,0 +1,58 @@
+﻿@page "/{Torneo}/partido/{PartidoId:long}"
+@rendermode InteractiveServer
+@using CONMEBOL_Web.Components.Content.Match
+
+<PageTitle>@TituloPagina | @NombreTorneo @AnioActual</PageTitle>
+
+<div class="detalle-page">
+
+    <MatchHero Partido="_partido"
+               TorneoNormalizado="@TorneoNormalizado"
+               Guardando="_guardando"
+               MostrarTabPosiciones="MostrarPosiciones"
+               TextoTabOtroPartido="@TextoTabOtroPartido"
+               @bind-TabActivo="_tabActivo"
+               OnGuardarResultado="GuardarResultadoAsync"
+               OnActualizarPartido="ActualizarPartidoAsync" />
+
+    <main class="detalle-content">
+        <div class="detalle-container">
+
+            @if (_cargando)
+            {
+                <div class="fixture-grid">
+                    @for (int i = 0; i < 4; i++)
+                    {
+                        <div class="match-card-skeleton"></div>
+                    }
+                </div>
+            }
+            else if (_partido is null)
+            {
+                <div class="state-card">
+                    <h3>Partido no encontrado</h3>
+                    <p>No se encontró el encuentro solicitado para esta temporada.</p>
+                </div>
+            }
+            else
+            {
+                <div class="detalle-stack">
+                    @if (_tabActivo == "posiciones" && MostrarPosiciones)
+                    {
+                        <TablaPosicionesContexto Tabla="_tablaPosiciones"
+                                                 PartidosLiga="_partidosLiga"
+                                                 Partido="_partido" />
+                    }
+                    else if (_tabActivo == "otro" && _otroPartidoSerie is not null)
+                    {
+                        <FixtureContexto Partidos="@(new[] { _otroPartidoSerie })"
+                                              TorneoSlug="@TorneoNormalizado"
+                                              Anio="AnioActual" />
+                    }
+                </div>
+            }
+
+        </div>
+    </main>
+    <BannerSponsor />
+</div>

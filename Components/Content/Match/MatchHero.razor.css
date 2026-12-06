@@ -1,0 +1,501 @@
+.detalle-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 100%;
+    height: 400px;
+    background-color: var(--accent-primary);
+    color: #FFFFFF;
+    padding: 1.5rem 1.5rem 0 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box;
+}
+
+    /* Acabado metálico oro viejo / mostaza equilibrado estilo CONMEBOL Libertadores */
+    .detalle-hero.theme-libertadores {
+        --metal-hairline: linear-gradient( 90deg, transparent 0%, rgba(128, 86, 20, 0.48) 10%, #A6721E 24%, #D49B2A 42%, #E5B54A 50%, #D49B2A 58%, #A6721E 76%, rgba(128, 86, 20, 0.48) 90%, transparent 100% );
+        --band-glow: rgba(212, 155, 42, 0.45);
+    }
+
+    /* Acabado metálico plateado estilo broadcast CONMEBOL Sudamericana */
+    .detalle-hero.theme-sudamericana {
+        --metal-hairline: linear-gradient( 90deg, transparent 0%, rgba(203, 213, 225, 0.35) 12%, #F8FAFC 50%, rgba(203, 213, 225, 0.35) 88%, transparent 100% );
+        --band-glow: rgba(226, 232, 240, 0.3);
+    }
+
+.detalle-hero-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1200px;
+    height: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.hero-meta-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 24px;
+    padding-bottom: 1rem;
+}
+
+.hero-meta-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+    text-align: center;
+}
+
+.meta-dot {
+    opacity: 0.6;
+}
+
+.hero-divider {
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    margin: 0;
+    width: 100%;
+}
+
+.hero-stadium {
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.72);
+    margin-top: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+/* FECHA DIRECTA CON CALENDARIO NATIVO AL CLIC */
+.hero-date-direct {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.45rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+    .hero-date-direct:hover {
+        background-color: rgba(255, 255, 255, 0.12);
+    }
+
+.hidden-datetime-picker {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    border: none;
+}
+
+    .hidden-datetime-picker::-webkit-calendar-picker-indicator {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        cursor: pointer;
+    }
+
+/* ESTADIO EDITABLE DIRECTAMENTE SOBRE EL TEXTO */
+.seamless-stadium-text {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    cursor: text;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+    .seamless-stadium-text:hover {
+        background-color: rgba(255, 255, 255, 0.08);
+        color: #FFFFFF;
+    }
+
+.seamless-stadium-input {
+    width: min(460px, 88vw);
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+    padding: 0.15rem 0.5rem;
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    font-weight: 400;
+    color: #FFFFFF;
+    text-align: center;
+    outline: none;
+}
+
+    .seamless-stadium-input::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+/* Banda central sin relleno, envuelta únicamente por las franjas superior e inferior */
+.hero-matchup-band {
+    position: relative;
+    margin: auto 0;
+    padding: 1.5rem 0;
+}
+
+    .hero-matchup-band::before,
+    .hero-matchup-band::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(1140px, 92vw);
+        height: 1.5px;
+        background: var(--metal-hairline);
+        box-shadow: 0 0 10px var(--band-glow);
+        clip-path: polygon(0% 50%, 8% 0%, 92% 0%, 100% 50%, 92% 100%, 8% 100%);
+        pointer-events: none;
+    }
+
+    .hero-matchup-band::before {
+        top: 0;
+    }
+
+    .hero-matchup-band::after {
+        bottom: 0;
+    }
+
+.hero-matchup {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1.35rem;
+}
+
+.matchup-side {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+}
+
+    .matchup-side.local {
+        justify-content: flex-end;
+        text-align: right;
+    }
+
+    .matchup-side.visitante {
+        justify-content: flex-start;
+        text-align: left;
+    }
+
+.matchup-team-name {
+    font-size: 1.85rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    letter-spacing: -0.3px;
+    line-height: 1.15;
+}
+
+    .matchup-team-name.winner {
+        font-weight: 700;
+    }
+
+.matchup-crest {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.matchup-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-width: 140px;
+    text-align: center;
+}
+
+.matchup-trigger {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 0.35rem 0.75rem;
+    color: #FFFFFF;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+    .matchup-trigger:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.25);
+    }
+
+.matchup-time {
+    font-size: 1.8rem;
+    font-weight: 500;
+    color: #FFFFFF;
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+}
+
+.matchup-score {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.1;
+}
+
+.score-dash {
+    opacity: 0.55;
+    font-weight: 400;
+}
+
+.matchup-penalties {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--accent-secondary, #D4AF37);
+}
+
+.matchup-status {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+    .matchup-status.live {
+        color: #FCA5A5;
+    }
+
+    .matchup-status.final {
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+.inline-score-editor {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    background-color: rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    padding: 0.65rem 0.85rem;
+}
+
+.inline-score-inputs {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.hero-score-input {
+    width: 54px;
+    height: 40px;
+    text-align: center;
+    font-family: var(--font-ui);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #111827;
+    background-color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+}
+
+    .hero-score-input:focus {
+        outline: 2px solid var(--accent-secondary, #D4AF37);
+    }
+
+.inline-penales-row {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+}
+
+.penales-tag {
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 600;
+}
+
+.hero-penal-input {
+    width: 42px;
+    height: 28px;
+    text-align: center;
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #111827;
+    background-color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+}
+
+.inline-editor-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.btn-inline-save {
+    background-color: var(--accent-secondary, #D4AF37);
+    color: var(--accent-primary, #111827);
+    border: none;
+    border-radius: 999px;
+    padding: 0.3rem 0.85rem;
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+    .btn-inline-save:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+.btn-inline-cancel {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 999px;
+    padding: 0.3rem 0.75rem;
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+    .btn-inline-cancel:hover:not(:disabled) {
+        background-color: rgba(255, 255, 255, 0.24);
+    }
+
+@media (max-width: 860px) {
+    .detalle-hero {
+        height: 320px;
+    }
+
+    .hero-matchup-band {
+        padding: 1.1rem 0;
+    }
+
+    .hero-matchup {
+        gap: 0.75rem;
+    }
+
+    .matchup-team-name {
+        font-size: 1.2rem;
+    }
+
+    .matchup-crest {
+        width: 36px;
+        height: 36px;
+    }
+
+    .matchup-time,
+    .matchup-score {
+        font-size: 1.35rem;
+    }
+
+    .matchup-center {
+        min-width: 88px;
+    }
+}
+
+/* MINI NAVBAR INFERIOR (POSICIONES / IDA O VUELTA) */
+.hero-subnav {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    padding-top: 0.25rem;
+}
+
+.subnav-link {
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 0.75rem 0.1rem;
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.78);
+    cursor: pointer;
+    transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+    .subnav-link:hover {
+        color: #FFFFFF;
+    }
+
+    .subnav-link.active {
+        color: var(--accent-secondary, #FFFFFF);
+        font-weight: 700;
+        border-bottom-color: var(--accent-secondary, #FFFFFF);
+    }
+
+.matchup-team-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+@media (max-width: 860px) {
+    .matchup-team-link {
+        gap: 0.75rem;
+    }
+}
+
+.hero-meta-bar {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 28px;
+    padding-bottom: 1rem;
+}
+
+.match-hero-top {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+}
+
+.hero-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: transparent;
+    border: none;
+    padding: 0.25rem 0.5rem 0.25rem 0;
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.85);
+    cursor: pointer;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+    .hero-back-link:hover {
+        color: #FFFFFF;
+        transform: translateX(-2px);
+    }

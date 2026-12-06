@@ -1,0 +1,36 @@
+.paises-strip {
+    width: 100%;
+    background-color: #FFFFFF;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.paises-strip-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    /*padding: 0.25rem 1rem;*/
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+    .paises-strip-inner::-webkit-scrollbar {
+        display: none;
+    }
+
+.pais-flag {
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+    flex-shrink: 0;
+    user-select: none;
+}
+
+@media (max-width: 768px) {
+    .pais-flag {
+        width: 44px;
+        height: 44px;
+    }
+}

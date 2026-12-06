@@ -1,0 +1,89 @@
+﻿@page "/{Torneo}/sorteos"
+@rendermode InteractiveServer
+@inject TorneoApiService Api
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>Sorteos | @NombreTorneo @AnioActual</PageTitle>
+
+<div class="sorteos-page">
+    <SorteosNavbar RondasDisponibles="RondasDisponibles"
+                   RondaSeleccionada="@_rondaSeleccionada"
+                   RondaSeleccionadaChanged="OnRondaChanged"
+                   TabActiva="@_tabActiva"
+                   TabActivaChanged="OnTabChanged" />
+
+    <main class="sorteos-content">
+        <div class="sorteos-container">
+
+            @if (!string.IsNullOrWhiteSpace(_errorAccion))
+            {
+                <div class="alert-card error">
+                    <strong>Aviso:</strong> @_errorAccion
+                </div>
+            }
+
+            @if (_tabActiva == TabSorteo.Bolilleros)
+            {
+                <SorteoBolilleros Vista="_vista"
+                                  RondaSeleccionada="@_rondaSeleccionada"
+                                  Cargando="@_cargando" />
+
+                @if (!_cargando && PuedeMostrarBotonAccion)
+                {
+                    <div class="bottom-sorteo-actions">
+                        @if (EstadoActualNormalizado == "SIN_EQUIPOS")
+                        {
+                            <button type="button"
+                                    class="btn-sortear"
+                                    @onclick="@(() => Nav.NavigateTo($"/{TorneoNormalizado}/inscripcion?anio={AnioActual}"))">
+                                <span>Ir a Inscripción</span>
+                            </button>
+                        }
+                        else if (_rondaSeleccionada == "FASE_PREVIA")
+                        {
+                            <button type="button"
+                                    class="btn-sortear"
+                                    disabled="@_ejecutandoSorteo"
+                                    @onclick="EjecutarSorteoPreviaAsync">
+                                <span>@(_ejecutandoSorteo ? "Sorteando..." : "Sortear")</span>
+                            </button>
+                        }
+                        else if (_rondaSeleccionada == "FASE_LIGA")
+                        {
+                            <button type="button"
+                                    class="btn-sortear"
+                                    disabled="@_ejecutandoSorteo"
+                                    @onclick="EjecutarSorteoLigaAsync">
+                                <span>@(_ejecutandoSorteo ? "Sorteando..." : "Sortear")</span>
+                            </button>
+                        }
+                        else if (_rondaSeleccionada == "FASE_FINAL")
+                        {
+                            <button type="button"
+                                    class="btn-sortear"
+                                    disabled="@_ejecutandoSorteo"
+                                    @onclick="EjecutarSorteoEliminatoriaAsync">
+                                <span>@(_ejecutandoSorteo ? "Sorteando..." : "Sortear")</span>
+                            </button>
+                        }
+                    </div>
+                }
+            }
+            else if (_cargando || _cargandoResultadosLiga)
+            {
+                <div class="state-card">
+                    <p>Cargando resultados del sorteo...</p>
+                </div>
+            }
+            else
+            {
+                <SorteoResultados Vista="_vista"
+                                  PartidosLiga="_partidosLiga"
+                                  RondaSeleccionada="@_rondaSeleccionada" />
+            }
+
+        </div>
+    </main>
+    <BannerSponsor />
+</div>

@@ -1,0 +1,298 @@
+.inscripcion-page {
+    width: 100%;
+    font-family: var(--font-ui);
+    color: #111827;
+}
+
+.inscripcion-hero {
+    width: 100%;
+    background-color: #000000;
+    color: #FFFFFF;
+    padding: 2rem 1.5rem 1.75rem 1.5rem;
+}
+
+.inscripcion-hero-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+}
+
+.inscripcion-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.hero-kicker {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #D4AF37;
+    margin-bottom: 0.3rem;
+}
+
+.inscripcion-title {
+    margin: 0;
+    font-size: 1.95rem;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.hero-leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+}
+
+.leg-item {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.42rem 0.85rem;
+    border-radius: 999px;
+}
+
+    .leg-item.fg-lib {
+        background-color: #FEF3C7;
+        color: #92400E;
+    }
+
+    .leg-item.fp-lib {
+        background-color: #FEF9C3;
+        color: #854D0E;
+    }
+
+    .leg-item.fg-sud {
+        background-color: #DBEAFE;
+        color: #1E40AF;
+    }
+
+    .leg-item.fp-sud {
+        background-color: #E0F2FE;
+        color: #0369A1;
+    }
+
+.inscripcion-content {
+    width: 100%;
+    background-color: #EFF1F6;
+    padding: 2rem 0 4rem 0;
+    min-height: 70vh;
+}
+
+.inscripcion-container {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+.inscripcion-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+    padding: 1rem 1.35rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.toolbar-info {
+    font-size: 0.95rem;
+    color: #374151;
+}
+
+.toolbar-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.btn-secondary {
+    background-color: #FFFFFF;
+    color: #111827;
+    border: 1px solid #D1D5DB;
+    border-radius: 9px;
+    padding: 0.65rem 1.25rem;
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .btn-secondary:hover:not(:disabled) {
+        background-color: #F3F4F6;
+    }
+
+.btn-confirmar {
+    background-color: #111827;
+    color: #FFFFFF;
+    border: 1.5px solid #111827;
+    border-radius: 9px;
+    padding: 0.65rem 1.5rem;
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+    .btn-confirmar:hover:not(:disabled) {
+        opacity: 0.92;
+        transform: translateY(-1px);
+    }
+
+    .btn-confirmar:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+.bolilleros-inscripcion-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.bolillero-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
+    overflow: hidden;
+    padding: 1.25rem 1.35rem 0.75rem 1.35rem;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.65rem;
+}
+
+.card-title {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.bloque-count {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #6B7280;
+    background-color: #F3F4F6;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+}
+
+.clubes-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.slot-row {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.7rem 0.25rem;
+    border-bottom: 1px solid #EDF0F5;
+}
+
+    .slot-row:last-child {
+        border-bottom: none;
+    }
+
+
+
+.club-logo {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.shield-placeholder {
+    width: 24px;
+    height: 28px;
+    margin: 0 2px;
+    background-color: #E5E7EB;
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+    flex-shrink: 0;
+}
+
+.slot-select-wrap {
+    flex: 1;
+    min-width: 0;
+}
+
+.slot-select {
+    width: 100%;
+    padding: 0.42rem 0.55rem;
+    border-radius: 8px;
+    border: 1px solid #D1D5DB;
+    background-color: #FFFFFF;
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: #111827;
+    cursor: pointer;
+}
+
+    .slot-select:focus {
+        outline: none;
+        border-color: #111827;
+    }
+
+.slot-badge {
+    flex-shrink: 0;
+    width: 56px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 0.25rem 0;
+    border-radius: 6px;
+    letter-spacing: 0.3px;
+}
+    .slot-badge.fg-lib {
+        background-color: #EDB75D;
+        color: #000000;
+    }
+
+    .slot-badge.fp-lib {
+        background-color: #000000;
+        color: #EDB75D;
+    }
+
+    .slot-badge.fg-sud {
+        background-color: #FBC541;
+        color: #0327C5;
+    }
+
+    .slot-badge.fp-sud {
+        background-color: #0327C5;
+        color: #FBC541;
+    }
+
+.state-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 16px;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: #5A6275;
+}
+
+.alert-box.error {
+    background-color: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #991B1B;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+}

@@ -1,0 +1,97 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <ResourcePreloader />
+    <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["CONMEBOL_Web.styles.css"]" />
+    <ImportMap />
+    <HeadOutlet @rendermode="InteractiveServer" />
+</head>
+
+<body>
+    <Routes @rendermode="InteractiveServer" />
+    <ReconnectModal />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+
+    <script>
+            window.scrollCarruselPartidos = (track, direccion, cantidadTarjetas) => {
+                if (!track) return;
+                const tarjeta = track.querySelector('.match-card-carrusel, .skeleton-card');
+                const estilos = window.getComputedStyle(track);
+                const gap = parseFloat(estilos.columnGap || estilos.gap || '11.2') || 11.2;
+                const anchoTarjeta = tarjeta ? tarjeta.getBoundingClientRect().width : 154;
+                const desplazamiento = (anchoTarjeta + gap) * cantidadTarjetas * direccion;
+
+                track.scrollBy({
+                    left: desplazamiento,
+                    behavior: 'smooth'
+                });
+            };
+
+            window.torneoAudio = (() => {
+                let audio = null;
+                let currentSrc = '';
+                let activo = false;
+
+                const asegurarAudio = (src) => {
+                    if (!audio) {
+                        audio = new Audio();
+                        audio.loop = true;
+                        audio.volume = 0.35;
+                    }
+                    if (src && currentSrc !== src) {
+                        currentSrc = src;
+                        audio.src = src;
+                    }
+                };
+
+                return {
+                    toggle: async (src) => {
+                        asegurarAudio(src);
+                        if (activo && !audio.paused) {
+                            audio.pause();
+                            activo = false;
+                            return false;
+                        }
+                        try {
+                            await audio.play();
+                            activo = true;
+                            return true;
+                        } catch {
+                            activo = false;
+                            return false;
+                        }
+                    },
+                    cambiarPista: async (src) => {
+                        asegurarAudio(src);
+                        if (activo) {
+                            try {
+                                await audio.play();
+                                return true;
+                            } catch {
+                                activo = false;
+                                return false;
+                            }
+                        }
+                        return false;
+                    }
+                };
+            })();
+
+            window.scrollCarruselVideos = (track, direccion) => {
+                if (!track) return;
+                const card = track.querySelector('.video-card');
+                const ancho = card ? card.getBoundingClientRect().width + 18.4 : 308;
+                track.scrollBy({ left: ancho * direccion, behavior: 'smooth' });
+            };
+    </script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,54 @@
+﻿@using CONMEBOL_Web.Models
+
+<section class="sorteos-hero">
+    <div class="sorteos-hero-inner">
+        <div class="sorteos-top-bar">
+            <h1 class="sorteos-title">Sorteos</h1>
+        </div>
+
+        <div class="rondas-strip" role="tablist" aria-label="Seleccionar sorteo">
+            @foreach (var ronda in RondasDisponibles)
+            {
+                <button type="button"
+                        class="ronda-pill @(RondaSeleccionada == ronda.Codigo ? "active" : "")"
+                        @onclick="() => SeleccionarRonda(ronda.Codigo)">
+                    @ronda.Etiqueta
+                </button>
+            }
+        </div>
+
+        <nav class="hero-subnav" aria-label="Vista del sorteo">
+            <button type="button"
+                    class="subnav-link @(TabActiva == TabSorteo.Bolilleros ? "active" : "")"
+                    @onclick="() => CambiarTab(TabSorteo.Bolilleros)">
+                Bolilleros
+            </button>
+            <button type="button"
+                    class="subnav-link @(TabActiva == TabSorteo.Resultados ? "active" : "")"
+                    @onclick="() => CambiarTab(TabSorteo.Resultados)">
+                Resultados
+            </button>
+        </nav>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public IEnumerable<RondaSorteoOpcion> RondasDisponibles { get; set; } = [];
+    [Parameter] public string RondaSeleccionada { get; set; } = "FASE_PREVIA";
+    [Parameter] public EventCallback<string> RondaSeleccionadaChanged { get; set; }
+
+    [Parameter] public TabSorteo TabActiva { get; set; } = TabSorteo.Bolilleros;
+    [Parameter] public EventCallback<TabSorteo> TabActivaChanged { get; set; }
+
+    private async Task SeleccionarRonda(string codigo)
+    {
+        if (codigo == RondaSeleccionada) return;
+        await RondaSeleccionadaChanged.InvokeAsync(codigo);
+    }
+
+    private async Task CambiarTab(TabSorteo tab)
+    {
+        if (tab == TabActiva) return;
+        await TabActivaChanged.InvokeAsync(tab);
+    }
+}

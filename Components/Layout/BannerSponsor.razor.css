@@ -1,0 +1,26 @@
+/* CSS for BannerSponsor component */
+.sponsor-strip {
+    width: 100%;
+    padding: 1.5rem 1.5rem 2.5rem 1.5rem;
+}
+
+.sponsor-strip-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.sponsor-banner-img {
+    height: 80px;
+    max-width: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+@media (max-width: 768px) {
+    .sponsor-banner-img {
+        height: 60px;
+    }
+}

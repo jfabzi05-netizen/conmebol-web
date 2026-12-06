@@ -1,0 +1,156 @@
+.team-hero {
+    position: relative;
+    width: 100%;
+    min-height: 300px;
+    background-color: var(--accent-primary);
+    color: #FFFFFF;
+    padding: 1.5rem 1.5rem 0 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box;
+}
+
+.team-hero-inner {
+    width: 100%;
+    max-width: 1200px;
+    min-height: 276px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.team-hero-top {
+    display: flex;
+    align-items: center;
+}
+
+.hero-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: transparent;
+    border: none;
+    padding: 0.25rem 0.5rem 0.25rem 0;
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.85);
+    cursor: pointer;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+    .hero-back-link:hover {
+        color: #FFFFFF;
+        transform: translateX(-2px);
+    }
+
+.team-hero-identity {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin: auto 0;
+    padding: 1.25rem 0;
+}
+
+.team-hero-crest {
+    width: 130px;
+    height: 130px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.team-hero-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 0;
+}
+
+.team-hero-name {
+    margin: 0;
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: -0.6px;
+    line-height: 1.08;
+}
+
+.team-hero-country {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.25rem;
+}
+
+.country-flag {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.country-pill {
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+/* SUBNAV INFERIOR IGUAL AL DE MATCHHERO */
+.hero-subnav {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    padding-top: 0.25rem;
+}
+
+.subnav-link {
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 0.75rem 0.1rem;
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.78);
+    cursor: pointer;
+    transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+    .subnav-link:hover {
+        color: #FFFFFF;
+    }
+
+    .subnav-link.active {
+        color: var(--accent-secondary, #FFFFFF);
+        font-weight: 700;
+        border-bottom-color: var(--accent-secondary, #FFFFFF);
+    }
+
+@media (max-width: 720px) {
+    .team-hero {
+        min-height: 255px;
+    }
+
+    .team-hero-identity {
+        gap: 1.25rem;
+        padding: 1rem 0;
+    }
+
+    .team-hero-crest {
+        width: 82px;
+        height: 82px;
+    }
+
+    .team-hero-name {
+        font-size: 1.95rem;
+    }
+
+    .country-flag {
+        width: 24px;
+        height: 24px;
+    }
+}

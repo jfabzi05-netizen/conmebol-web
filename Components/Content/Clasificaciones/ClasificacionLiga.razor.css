@@ -1,0 +1,307 @@
+/* CSS for ClasificacionLiga component */
+
+
+/* TARJETA BLANCA DE TABLA */
+.tabla-card {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 18px;
+    padding: 2rem 2rem 1.5rem 2rem;
+    box-shadow: 0 4px 16px rgba(17, 24, 39, 0.04);
+}
+
+.tabla-card-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+    margin-bottom: 1.75rem;
+}
+
+/* SWITCH SEGMENTADO (Completo / Criterios de desempate) */
+.segmented-switch {
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    background-color: #E5E8F0;
+    border-radius: 999px;
+    padding: 4px;
+    width: 100%;
+    max-width: 520px;
+}
+
+.segment-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #374151;
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.62rem 1.25rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+    .segment-btn:hover:not(.active) {
+        color: #111827;
+    }
+
+    .segment-btn.active {
+        background-color: #FFFFFF;
+        color: var(--accent-primary, #111827);
+        font-weight: 700;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+/* TABLA DE POSICIONES */
+.tabla-scroll-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.liga-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 920px;
+}
+
+    .liga-table thead th {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #4B5563;
+        padding: 0.5rem 0.65rem 0.85rem 0.65rem;
+        text-align: center;
+        vertical-align: bottom;
+        line-height: 1.25;
+    }
+
+        .liga-table thead th.col-dg {
+            max-width: 96px;
+        }
+
+        .liga-table thead th.col-pts {
+            font-weight: 700;
+            color: #111827;
+        }
+
+/* SEPARADORES DE ZONA (UNIFORME EN GRIS NEUTRO) */
+.zona-divider-row td {
+    padding: 1.15rem 0 0.45rem 0;
+    border-bottom: 1.5px solid #9CA3AF;
+}
+
+.zona-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #6B7280;
+}
+
+/* FILAS DE EQUIPOS */
+.equipo-row {
+    border-bottom: 1px solid #E5E7EB;
+    transition: background-color 0.15s ease;
+}
+
+    .equipo-row:hover {
+        background-color: #F9FAFB;
+    }
+
+    .equipo-row td {
+        padding: 0.95rem 0.65rem;
+        vertical-align: middle;
+    }
+
+.col-pos {
+    width: 38px;
+    padding-left: 0.25rem !important;
+    padding-right: 0.25rem !important;
+}
+
+.pos-cell-inner {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: 30px;
+}
+
+.pos-num {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #6B7280;
+    min-width: 18px;
+    text-align: right;
+}
+
+.trend-icon {
+    font-size: 0.6rem;
+    line-height: 1;
+}
+
+    .trend-icon.up {
+        color: #16A34A;
+    }
+
+    .trend-icon.down {
+        color: #DC2626;
+    }
+
+/* COLUMNA EQUIPO */
+.col-equipo {
+    min-width: 230px;
+    text-align: left;
+    padding-left: 0.35rem !important;
+}
+
+.equipo-info {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: fit-content;
+    cursor: pointer;
+}
+
+.equipo-escudo {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.equipo-escudo-fallback {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--accent-primary, #111827);
+    color: var(--accent-secondary, #FFFFFF);
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.equipo-nombre {
+    font-size: 0.96rem;
+    line-height: 1.2;
+    color: #111827;
+}
+
+/* COLUMNAS NUMÉRICAS */
+.col-num {
+    text-align: center;
+    font-size: 0.92rem;
+    color: #1F2937;
+    font-variant-numeric: tabular-nums;
+}
+
+    .col-num.col-pts {
+        font-weight: 700;
+        font-size: 0.96rem;
+        color: #111827;
+    }
+
+/* ÚLTIMOS RESULTADOS (RACHA V / E / D) */
+.col-racha {
+    width: 155px;
+    text-align: center;
+}
+
+.racha-pills {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.racha-badge {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 0.7rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+    .racha-badge.win {
+        background-color: #15803D;
+        color: #FFFFFF;
+    }
+
+    .racha-badge.draw {
+        background-color: #E2E8F0;
+        color: #475569;
+    }
+
+    .racha-badge.loss {
+        background-color: #DC2626;
+        color: #FFFFFF;
+    }
+
+    .racha-badge.latest::after {
+        content: "";
+        position: absolute;
+        bottom: -5px;
+        left: 2px;
+        right: 2px;
+        height: 2px;
+        border-radius: 2px;
+        background-color: currentColor;
+    }
+
+    .racha-badge.win.latest::after {
+        background-color: #15803D;
+    }
+
+    .racha-badge.draw.latest::after {
+        background-color: #64748B;
+    }
+
+    .racha-badge.loss.latest::after {
+        background-color: #DC2626;
+    }
+
+.sin-partidos-racha {
+    color: #9CA3AF;
+    font-size: 0.85rem;
+}
+
+/* PANEL DE CRITERIOS DE DESEMPATE */
+.desempate-panel {
+    padding: 0.5rem 0.5rem 1rem 0.5rem;
+    max-width: 780px;
+}
+
+.desempate-intro {
+    margin: 0 0 1rem 0;
+    font-size: 0.94rem;
+    color: #4B5563;
+    line-height: 1.55;
+}
+
+.desempate-list {
+    margin: 0;
+    padding-left: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    color: #1F2937;
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
+@media (max-width: 860px) {
+    .tabla-card {
+        padding: 1.35rem 1rem;
+    }
+}

@@ -1,0 +1,91 @@
+﻿@using CONMEBOL_Web.Models
+
+<div class="llaves-grid">
+    @foreach (var grupoFase in LlavesOrdenadasPorFase)
+    {
+        <article class="system-card llave-group-card">
+            <div class="card-header">
+                <h2 class="card-title">@FormatearNombreFase(grupoFase.Key)</h2>
+            </div>
+
+            <ul class="llaves-list">
+                @foreach (var llave in grupoFase.OrderBy(l => l.NumeroLlave))
+                {
+                    var nombreA = llave.EquipoA?.Nombre ?? llave.ProyeccionA?.EtiquetaPlaceholder ?? "Por definir";
+                    var nombreB = llave.EquipoB?.Nombre ?? llave.ProyeccionB?.EtiquetaPlaceholder ?? "Por definir";
+                    var tieneMarcador = llave.GolesGlobalA.HasValue && llave.GolesGlobalB.HasValue;
+
+                    <li class="llave-row">
+                        <div class="llave-team">
+                            <img src="@ObtenerEscudo(llave.EquipoA?.EscudoUrl, llave.EquipoA?.Id)"
+                                 alt="@nombreA"
+                                 class="club-logo"
+                                 loading="lazy" />
+                            <span class="club-name">@nombreA</span>
+                        </div>
+
+                        @if (MostrarMarcadorGlobal && tieneMarcador)
+                        {
+                            <span class="score-badge">@llave.GolesGlobalA - @llave.GolesGlobalB</span>
+                        }
+                        else
+                        {
+                            <span class="vs-badge" aria-label="versus">v</span>
+                        }
+
+                        <div class="llave-team right">
+                            <span class="club-name">@nombreB</span>
+                            <img src="@ObtenerEscudo(llave.EquipoB?.EscudoUrl, llave.EquipoB?.Id)"
+                                 alt="@nombreB"
+                                 class="club-logo"
+                                 loading="lazy" />
+                        </div>
+                    </li>
+                }
+            </ul>
+        </article>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IEnumerable<LlaveEliminatoriaDto> Llaves { get; set; } = [];
+    [Parameter] public bool MostrarMarcadorGlobal { get; set; } = false;
+
+    private IEnumerable<IGrouping<string, LlaveEliminatoriaDto>> LlavesOrdenadasPorFase => Llaves
+        .OrderBy(l => ObtenerOrdenFase(l.Fase))
+        .ThenBy(l => l.NumeroLlave)
+        .GroupBy(l => l.Fase ?? "");
+
+    private static int ObtenerOrdenFase(string? fase) => fase?.Trim().ToUpperInvariant() switch
+    {
+        "FASE_1" or "FASE1" => 1,
+        "FASE_2" or "FASE2" => 2,
+        "FASE_3" or "FASE3" => 3,
+        "FASE_PREVIA" or "PREVIA" => 4,
+        "PLAYOFF" or "PLAYOFFS" => 5,
+        "OCTAVOS" or "OCTAVOS_FINAL" => 6,
+        "CUARTOS" or "CUARTOS_FINAL" => 7,
+        "SEMIFINAL" or "SEMIFINALES" => 8,
+        "FINAL" => 9,
+        _ => 99
+    };
+
+    private static string FormatearNombreFase(string? fase) => fase?.Trim().ToUpperInvariant() switch
+    {
+        "FASE_1" or "FASE1" => "Fase 1",
+        "FASE_2" or "FASE2" => "Fase 2",
+        "FASE_3" or "FASE3" => "Fase 3",
+        "FASE_PREVIA" or "PREVIA" => "Fase Previa",
+        "PLAYOFF" or "PLAYOFFS" => "Play-Offs",
+        "OCTAVOS" or "OCTAVOS_FINAL" => "Octavos de Final",
+        "CUARTOS" or "CUARTOS_FINAL" => "Cuartos de Final",
+        "SEMIFINAL" or "SEMIFINALES" => "Semifinales",
+        "FINAL" => "Final",
+        _ => string.IsNullOrWhiteSpace(fase) ? "Cruces" : fase.Replace('_', ' ')
+    };
+
+    private static string ObtenerEscudo(string? escudoUrl, string? id)
+        => !string.IsNullOrWhiteSpace(escudoUrl)
+            ? escudoUrl
+            : $"/equipos/{(id ?? "default").ToLowerInvariant()}.png";
+}

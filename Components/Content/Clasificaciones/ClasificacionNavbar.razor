@@ -1,0 +1,20 @@
+﻿<section class="clasificacion-hero">
+    <div class="clasificacion-hero-inner">
+        <div class="clasificacion-top-bar">
+            <h1 class="clasificacion-title">Clasificación</h1>
+        </div>
+
+        <div class="rondas-strip" role="tablist" aria-label="Seleccionar fase">
+            <button type="button"
+                    class="ronda-pill @(EsLiga ? "active" : "")"
+                    @onclick="() => Seleccionar(true)">
+                Fase de Liga
+            </button>
+            <button type="button"
+                    class="ronda-pill @(!EsLiga ? "active" : "")"
+                    @onclick="() => Seleccionar(false)">
+                Fase Final
+            </button>
+        </div>
+    </div>
+</section>
