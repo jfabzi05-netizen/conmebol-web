@@ -5,7 +5,7 @@
 
 <PageTitle>@ConfigActual.Nombre | Sitio Oficial</PageTitle>
 
-<PartidosCarrusel TorneoActual="ConfigActual" AnioActual="_anioMayor" />
+<PartidosCarrusel TorneoActual="ConfigActual" AnioActual="_anioEfectivo" />
 
 <div class="home-content-band">
     <div class="container">
@@ -17,31 +17,51 @@
 @code {
     [Parameter] public string Torneo { get; set; } = "libertadores";
     [CascadingParameter] public TorneoConfig? Config { get; set; }
-    [CascadingParameter(Name = "AnioSeleccionado")] public int Anio { get; set; } = 2026;
+    [CascadingParameter(Name = "AnioSeleccionado")] public int Anio { get; set; }
+    [SupplyParameterFromQuery(Name = "anio")] public int? AnioQuery { get; set; }
     [Inject] private TorneoApiService Api { get; set; } = default!;
 
     private TorneoConfig ConfigActual => Config ?? TorneoConfig.ObtenerPorSlug(Torneo);
-    private int _anioMayor = 2026;
+    private int _anioEfectivo = 2026;
     private string? _ultimoSlugCargado;
+    private int? _anioMayorCache;
 
     protected override async Task OnParametersSetAsync()
     {
         var slug = string.IsNullOrWhiteSpace(Torneo) ? "libertadores" : Torneo.Trim().ToLowerInvariant();
-        if (slug == _ultimoSlugCargado)
-            return;
 
-        _ultimoSlugCargado = slug;
-        _anioMayor = Anio > 0 ? Anio : 2026;
-
-        await CargarTemporadasAsync(slug);
-    }
-
-    private async Task CargarTemporadasAsync(string slug)
-    {
-        var lista = await Api.GetTemporadasDisponiblesAsync(slug);
-        if (lista is { Count: > 0 })
+        if (slug != _ultimoSlugCargado)
         {
-            _anioMayor = lista.Max();
+            _ultimoSlugCargado = slug;
+            _anioMayorCache = null;
+        }
+
+        // 1. Si viene ?anio= en la URL (ej. desde el filtro Historia o NavLink), úsalo directamente
+        if (AnioQuery.HasValue && AnioQuery.Value > 0)
+        {
+            _anioEfectivo = AnioQuery.Value;
+            return;
+        }
+
+        // 2. Si MainLayout ya tiene un año activo distinto de 0 (y vino de otra vista), úsalo
+        if (Anio > 0)
+        {
+            _anioEfectivo = Anio;
+        }
+
+        // 3. Si no hay ?anio= en la URL, buscar el año mayor disponible en la API
+        if (!_anioMayorCache.HasValue)
+        {
+            var lista = await Api.GetTemporadasDisponiblesAsync(slug);
+            if (lista is { Count: > 0 })
+            {
+                _anioMayorCache = lista.Max();
+            }
+        }
+
+        if (_anioMayorCache.HasValue)
+        {
+            _anioEfectivo = _anioMayorCache.Value;
         }
     }
 }
