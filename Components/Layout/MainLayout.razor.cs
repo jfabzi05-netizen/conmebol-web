@@ -12,14 +12,14 @@ namespace CONMEBOL_Web.Components.Layout
 
         private ErrorBoundary? _errorBoundary;
         private TorneoConfig TorneoActual { get; set; } = TorneoConfig.ObtenerPorSlug("libertadores");
-        private string? EdicionActiva { get; set; }
-        private string? _ultimoSlugCargado;
+        private string EdicionActiva { get; set; } = "2026-I";
+        private readonly Dictionary<string, string> _edicionesPorTorneo = new(StringComparer.OrdinalIgnoreCase);
 
         protected override async Task OnInitializedAsync()
         {
             SincronizarTorneoDesdeUrl(Nav.Uri);
             Nav.LocationChanged += OnLocationChanged;
-            await CargarEdicionActivaAsync();
+            await CargarEdicionActivaAsync(TorneoActual.Slug);
         }
 
         private async void OnLocationChanged(object? sender, LocationChangedEventArgs e)
@@ -30,7 +30,14 @@ namespace CONMEBOL_Web.Components.Layout
 
             if (!string.Equals(slugAnterior, TorneoActual.Slug, StringComparison.OrdinalIgnoreCase))
             {
-                await CargarEdicionActivaAsync();
+                if (_edicionesPorTorneo.TryGetValue(TorneoActual.Slug, out var edicionCache))
+                {
+                    EdicionActiva = edicionCache;
+                }
+                else
+                {
+                    await CargarEdicionActivaAsync(TorneoActual.Slug);
+                }
             }
 
             await InvokeAsync(StateHasChanged);
@@ -44,17 +51,19 @@ namespace CONMEBOL_Web.Components.Layout
             TorneoActual = TorneoConfig.ObtenerPorSlug(primerSegmento);
         }
 
-        private async Task CargarEdicionActivaAsync()
+        private async Task CargarEdicionActivaAsync(string slugObjetivo)
         {
-            if (_ultimoSlugCargado == TorneoActual.Slug && !string.IsNullOrWhiteSpace(EdicionActiva))
-                return;
-
-            var temporadas = await Api.GetTemporadasDisponiblesAsync(TorneoActual.Slug);
-            EdicionActiva = temporadas is { Count: > 0 }
+            var temporadas = await Api.GetTemporadasDisponiblesAsync(slugObjetivo);
+            var edicionResuelta = temporadas is { Count: > 0 }
                 ? temporadas[0]
                 : $"{DateTime.Now.Year}-I";
 
-            _ultimoSlugCargado = TorneoActual.Slug;
+            _edicionesPorTorneo[slugObjetivo] = edicionResuelta;
+
+            if (string.Equals(TorneoActual.Slug, slugObjetivo, StringComparison.OrdinalIgnoreCase))
+            {
+                EdicionActiva = edicionResuelta;
+            }
         }
 
         private void RecuperarError() => _errorBoundary?.Recover();
