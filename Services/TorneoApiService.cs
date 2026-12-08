@@ -9,7 +9,7 @@ public sealed record VistaTorneoCompletaDto(
     string Torneo,
     string EdicionActiva,
     List<string> EdicionesDisponibles,
-    EstadoTemporada Estado,
+    string Estado,
     VistaCarruselDto Carrusel,
     VistaPartidosDto Partidos,
     VistaFasePreviaDto FasePrevia,
