@@ -12,7 +12,7 @@ namespace CONMEBOL_Web.Components.Layout
 
         private ErrorBoundary? _errorBoundary;
         private TorneoConfig TorneoActual { get; set; } = TorneoConfig.ObtenerPorSlug("libertadores");
-        private string EdicionActiva { get; set; } = "2026-I";
+        private string? EdicionActiva { get; set; }
         private string? _ultimoSlugCargado;
 
         protected override async Task OnInitializedAsync()
@@ -30,10 +30,12 @@ namespace CONMEBOL_Web.Components.Layout
 
             if (!string.Equals(slugAnterior, TorneoActual.Slug, StringComparison.OrdinalIgnoreCase))
             {
+                EdicionActiva = null;
+                await InvokeAsync(StateHasChanged);
                 await CargarEdicionActivaAsync();
             }
 
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
         }
 
         private void SincronizarTorneoDesdeUrl(string url)
@@ -46,14 +48,14 @@ namespace CONMEBOL_Web.Components.Layout
 
         private async Task CargarEdicionActivaAsync()
         {
-            if (_ultimoSlugCargado == TorneoActual.Slug) return;
+            if (_ultimoSlugCargado == TorneoActual.Slug && !string.IsNullOrWhiteSpace(EdicionActiva))
+                return;
 
             var temporadas = await Api.GetTemporadasDisponiblesAsync(TorneoActual.Slug);
-            if (temporadas is { Count: > 0 })
-            {
-                // El endpoint devuelve las ediciones ordenadas de mayor a menor (ej. ["2026-II", "2026-I"])
-                EdicionActiva = temporadas[0];
-            }
+            EdicionActiva = temporadas is { Count: > 0 }
+                ? temporadas[0]
+                : $"{DateTime.Now.Year}-I";
+
             _ultimoSlugCargado = TorneoActual.Slug;
         }
 

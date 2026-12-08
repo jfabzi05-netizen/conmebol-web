@@ -10,12 +10,12 @@ public partial class PartidosCarrusel
     [Parameter] public string? EdicionActual { get; set; }
 
     [CascadingParameter] public TorneoConfig? Torneo { get; set; }
-    [CascadingParameter(Name = "EdicionActiva")] public string EdicionCascada { get; set; } = "2026-I";
+    [CascadingParameter(Name = "EdicionActiva")] public string? EdicionCascada { get; set; }
 
     private TorneoConfig TorneoEfectivo => TorneoActual ?? Torneo ?? TorneoConfig.ObtenerPorSlug("libertadores");
-    private string EdicionEfectiva => !string.IsNullOrWhiteSpace(EdicionActual)
+    private string? EdicionEfectiva => !string.IsNullOrWhiteSpace(EdicionActual)
         ? EdicionActual
-        : (!string.IsNullOrWhiteSpace(EdicionCascada) ? EdicionCascada : "2026-I");
+        : EdicionCascada;
 
     private ElementReference _trackRef;
     private List<PartidoResumenDto> partidos = [];
@@ -27,6 +27,12 @@ public partial class PartidosCarrusel
 
     protected override async Task OnParametersSetAsync()
     {
+        if (string.IsNullOrWhiteSpace(EdicionEfectiva))
+        {
+            cargando = true;
+            return;
+        }
+
         if (_ultimoTorneo == TorneoEfectivo.Slug &&
             string.Equals(_ultimaEdicion, EdicionEfectiva, StringComparison.OrdinalIgnoreCase))
             return;
