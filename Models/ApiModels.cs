@@ -26,7 +26,9 @@ public record PartidoResumenDto(
     int? GolesLocal,
     int? GolesVisitante,
     int? PenalesLocal,
-    int? PenalesVisitante
+    int? PenalesVisitante,
+    List<string>? GoleadoresLocal = null,
+    List<string>? GoleadoresVisita = null
 );
 
 public record ProyeccionSlotDto(
@@ -55,7 +57,7 @@ public record LlaveEliminatoriaDto(
 public record VistaSorteosDto(
     long TemporadaId,
     string Torneo,
-    int Anio,
+    string Edicion,
     string Estado,
     int CupoDirectoLiga,
     int CupoPrevia,

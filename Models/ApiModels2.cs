@@ -3,7 +3,7 @@
 public record EstadoTemporadaDto(
     long TemporadaId,
     string Torneo,
-    int Anio,
+    string Edicion,
     string Estado,
     int CupoDirectoLiga,
     int CupoPrevia,
@@ -33,7 +33,9 @@ public record ResultadoRequest(
     int GolesLocal,
     int GolesVisitante,
     int? PenalesLocal = null,
-    int? PenalesVisitante = null
+    int? PenalesVisitante = null,
+    List<string>? GoleadoresLocal = null,
+    List<string>? GoleadoresVisita = null
 );
 
 public record InstanciaFiltroItem(string Fase, string Jornada, string Etiqueta);

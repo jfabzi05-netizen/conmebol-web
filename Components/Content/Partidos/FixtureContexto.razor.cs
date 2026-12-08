@@ -13,7 +13,6 @@ public partial class FixtureContexto
     [Parameter] public string? SubtituloInstancia { get; set; }
     [Parameter] public string MensajeVacio { get; set; } = "No hay partidos disponibles.";
     [Parameter] public string TorneoSlug { get; set; } = "libertadores";
-    [Parameter] public int Anio { get; set; } = 2026;
 
     private record GrupoFecha(string FechaTexto, string Subtitulo, List<PartidoResumenDto> Partidos);
 

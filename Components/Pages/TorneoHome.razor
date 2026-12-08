@@ -5,7 +5,7 @@
 
 <PageTitle>@ConfigActual.Nombre | Sitio Oficial</PageTitle>
 
-<PartidosCarrusel TorneoActual="ConfigActual" AnioActual="_anioEfectivo" />
+<PartidosCarrusel TorneoActual="ConfigActual" EdicionActual="@_edicionEfectiva" />
 
 <div class="home-content-band">
     <div class="container">
@@ -17,14 +17,13 @@
 @code {
     [Parameter] public string Torneo { get; set; } = "libertadores";
     [CascadingParameter] public TorneoConfig? Config { get; set; }
-    [CascadingParameter(Name = "AnioSeleccionado")] public int Anio { get; set; }
-    [SupplyParameterFromQuery(Name = "anio")] public int? AnioQuery { get; set; }
+    [CascadingParameter(Name = "EdicionActiva")] public string? EdicionActiva { get; set; }
     [Inject] private TorneoApiService Api { get; set; } = default!;
 
     private TorneoConfig ConfigActual => Config ?? TorneoConfig.ObtenerPorSlug(Torneo);
-    private int _anioEfectivo = 2026;
+    private string _edicionEfectiva = "2026-I";
     private string? _ultimoSlugCargado;
-    private int? _anioMayorCache;
+    private string? _edicionActivaCache;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -33,35 +32,29 @@
         if (slug != _ultimoSlugCargado)
         {
             _ultimoSlugCargado = slug;
-            _anioMayorCache = null;
+            _edicionActivaCache = null;
         }
 
-        // 1. Si viene ?anio= en la URL (ej. desde el filtro Historia o NavLink), úsalo directamente
-        if (AnioQuery.HasValue && AnioQuery.Value > 0)
+        // 1. Si MainLayout ya resolvió la edición activa, úsala directamente
+        if (!string.IsNullOrWhiteSpace(EdicionActiva))
         {
-            _anioEfectivo = AnioQuery.Value;
+            _edicionEfectiva = EdicionActiva;
             return;
         }
 
-        // 2. Si MainLayout ya tiene un año activo distinto de 0 (y vino de otra vista), úsalo
-        if (Anio > 0)
-        {
-            _anioEfectivo = Anio;
-        }
-
-        // 3. Si no hay ?anio= en la URL, buscar el año mayor disponible en la API
-        if (!_anioMayorCache.HasValue)
+        // 2. Fallback si se renderiza de forma aislada: el endpoint devuelve la activa primero
+        if (string.IsNullOrWhiteSpace(_edicionActivaCache))
         {
             var lista = await Api.GetTemporadasDisponiblesAsync(slug);
             if (lista is { Count: > 0 })
             {
-                _anioMayorCache = lista.Max();
+                _edicionActivaCache = lista[0];
             }
         }
 
-        if (_anioMayorCache.HasValue)
+        if (!string.IsNullOrWhiteSpace(_edicionActivaCache))
         {
-            _anioEfectivo = _anioMayorCache.Value;
+            _edicionEfectiva = _edicionActivaCache;
         }
     }
 }

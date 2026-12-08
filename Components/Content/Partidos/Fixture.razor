@@ -11,7 +11,7 @@
     else if (!GruposPorFecha.Any())
     {
         <div class="empty-fixture-card">
-            <p>No hay partidos programados para <strong>@SubtituloInstancia</strong> en la temporada @Anio.</p>
+            <p>No hay partidos programados para <strong>@SubtituloInstancia</strong> en la edición @Edicion.</p>
         </div>
     }
     else
@@ -29,11 +29,10 @@
                     @foreach (var partido in grupo.Partidos)
                     {
                         <MatchCard Partido="partido"
-                                   Href="@($"/{TorneoSlug}/partido/{partido.Id}?anio={Anio}")" />
+                                   Href="@($"/{TorneoSlug}/partido/{partido.Id}")" />
                     }
                 </div>
             </section>
         }
     }
 </div>
-

@@ -3,7 +3,7 @@
 @implements IDisposable
 
 <CascadingValue Value="TorneoActual">
-    <CascadingValue Name="AnioSeleccionado" Value="AnioActual">
+    <CascadingValue Name="EdicionActiva" Value="EdicionActiva">
         <HeadContent>
             <link rel="icon" type="image/png" href="@($"/{TorneoActual.Slug}/icono.png")" />
         </HeadContent>
@@ -11,7 +11,7 @@
         <div class="app-shell" style="--accent-primary: @TorneoActual.ColorPrimario; --accent-secondary: @TorneoActual.ColorSecundario; --accent-tertiary: @TorneoActual.ColorTerciario;">
 
             <header style="background-image: url('@TorneoActual.HeaderBgUrl'); background-size: cover; background-position: center;">
-                <Navbar AnioSeleccionado="AnioActual" OnAnioChanged="CambiarAnio" />
+                <Navbar />
             </header>
 
             <main>
@@ -34,8 +34,8 @@
                         </div>
                     </ErrorContent>
                 </ErrorBoundary>
-
             </main>
+
             <PaisesTorneoStrip TorneoSlug="@TorneoActual.Slug" />
             <Footer />
         </div>

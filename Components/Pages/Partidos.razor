@@ -3,7 +3,7 @@
 @using CONMEBOL_Web.Services
 @inject TorneoApiService Api
 
-<PageTitle>Partidos y resultados | @ConfigActual.Nombre @AnioActual</PageTitle>
+<PageTitle>Partidos y resultados | @ConfigActual.Nombre @EdicionActual</PageTitle>
 
 <PartidosNavbar Instancias="InstanciasDisponibles"
                 @bind-IndiceSeleccionado="IndiceSeleccionado" />
@@ -12,6 +12,6 @@
          Cargando="Cargando"
          SubtituloInstancia="@SubtituloActual"
          TorneoSlug="@ConfigActual.Slug"
-         Anio="@AnioActual" />
+         Edicion="@EdicionActual" />
 
 <BannerSponsor />

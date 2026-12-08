@@ -1,0 +1,64 @@
+/* CSS for NavPillButton component */
+.pill-btn,
+::deep .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border-radius: 999px;
+    font-family: var(--font-ui);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+    .pill-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+
+/* Variante 1: Navbar principal (fondo sólido activo con --accent-secondary) */
+.pill-solid,
+::deep .pill-solid {
+    color: #FFFFFF;
+    background-color: transparent;
+    border: none;
+    font-size: 1rem;
+    font-weight: 500;
+    padding: 0.55rem 1.35rem;
+}
+
+    .pill-solid:hover:not(.active):not(:disabled),
+    ::deep .pill-solid:hover:not(.active) {
+        background-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .pill-solid.active,
+    ::deep .pill-solid.active {
+        background-color: var(--accent-secondary);
+        color: var(--accent-primary);
+        font-weight: 700;
+    }
+
+/* Variante 2: Sub-barra de filtros / rondas (borde activo con --accent-secondary) */
+.pill-outline {
+    background-color: transparent;
+    color: rgba(255, 255, 255, 0.78);
+    border: 1px solid transparent;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 0.55rem 1.25rem;
+}
+
+    .pill-outline:hover:not(:disabled) {
+        color: #FFFFFF;
+    }
+
+    .pill-outline.active {
+        background-color: rgba(255, 255, 255, 0.12);
+        color: #FFFFFF;
+        border-color: var(--accent-secondary, #D4AF37);
+        font-weight: 700;
+    }

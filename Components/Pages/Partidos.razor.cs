@@ -7,10 +7,9 @@ public partial class Partidos
 {
     [Parameter] public string Torneo { get; set; } = "libertadores";
     [CascadingParameter] public TorneoConfig? Config { get; set; }
-    [CascadingParameter(Name = "AnioSeleccionado")] public int AnioCascada { get; set; } = 2026;
-    [SupplyParameterFromQuery(Name = "anio")] public int? AnioQuery { get; set; }
+    [CascadingParameter(Name = "EdicionActiva")] public string EdicionCascada { get; set; } = "2026-I";
 
-    private int AnioActual => AnioQuery ?? (AnioCascada > 0 ? AnioCascada : 2026);
+    private string EdicionActual => !string.IsNullOrWhiteSpace(EdicionCascada) ? EdicionCascada : "2026-I";
     private TorneoConfig ConfigActual => Config ?? TorneoConfig.ObtenerPorSlug(Torneo);
 
     private List<PartidoResumenDto> TodosLosPartidos { get; set; } = [];
@@ -20,7 +19,7 @@ public partial class Partidos
     private int IndiceSeleccionado { get; set; } = 0;
 
     private string? _ultimoSlugCargado;
-    private int _ultimoAnioCargado;
+    private string? _ultimaEdicionCargada;
 
     private static readonly List<InstanciaFiltroItem> TodasLasInstancias =
     [
@@ -71,7 +70,7 @@ public partial class Partidos
     protected override async Task OnParametersSetAsync()
     {
         var slug = string.IsNullOrWhiteSpace(Torneo) ? ConfigActual.Slug : Torneo.ToLowerInvariant();
-        if (slug == _ultimoSlugCargado && AnioActual == _ultimoAnioCargado && TodosLosPartidos.Count > 0)
+        if (slug == _ultimoSlugCargado && EdicionActual == _ultimaEdicionCargada && TodosLosPartidos.Count > 0)
         {
             return;
         }
@@ -80,9 +79,9 @@ public partial class Partidos
 
         try
         {
-            var vista = await Api.GetVistaPartidosAsync(slug, AnioActual);
+            var vista = await Api.GetVistaPartidosAsync(slug, EdicionActual);
             _ultimoSlugCargado = slug;
-            _ultimoAnioCargado = AnioActual;
+            _ultimaEdicionCargada = EdicionActual;
 
             TodosLosPartidos = vista?.Partidos ?? [];
 

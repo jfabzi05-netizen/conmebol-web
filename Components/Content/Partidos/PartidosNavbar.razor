@@ -22,13 +22,14 @@
                     {
                         var index = i;
                         var item = Instancias[index];
-                        <button type="button"
-                                role="tab"
-                                aria-selected="@(IndiceSeleccionado == index)"
-                                class="instancia-pill @(IndiceSeleccionado == index ? "active" : "")"
-                                @onclick="() => SeleccionarInstancia(index)">
+                        <NavPillButton Variant="outline"
+                                       Role="tab"
+                                       Active="@(IndiceSeleccionado == index)"
+                                       AriaSelected="@(IndiceSeleccionado == index)"
+                                       CssClass="instancia-pill"
+                                       OnClick="() => SeleccionarInstancia(index)">
                             @item.Etiqueta
-                        </button>
+                        </NavPillButton>
                     }
                 </div>
 

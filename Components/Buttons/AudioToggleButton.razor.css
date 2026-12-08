@@ -1,0 +1,18 @@
+/* CSS for AudioToggleButton component */
+.audio-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: #FFFFFF;
+    padding: 0.45rem;
+    cursor: pointer;
+    opacity: 0.9;
+    transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+    .audio-toggle-btn:hover {
+        opacity: 1;
+        transform: scale(1.06);
+    }

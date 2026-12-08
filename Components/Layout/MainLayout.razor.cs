@@ -12,57 +12,49 @@ namespace CONMEBOL_Web.Components.Layout
 
         private ErrorBoundary? _errorBoundary;
         private TorneoConfig TorneoActual { get; set; } = TorneoConfig.ObtenerPorSlug("libertadores");
-        private int AnioActual { get; set; } = 2026;
-        private bool _tieneAnioEnUrl;
+        private string EdicionActiva { get; set; } = "2026-I";
+        private string? _ultimoSlugCargado;
 
         protected override async Task OnInitializedAsync()
         {
-            SincronizarDesdeUrl(Nav.Uri);
+            SincronizarTorneoDesdeUrl(Nav.Uri);
             Nav.LocationChanged += OnLocationChanged;
-
-            if (!_tieneAnioEnUrl)
-            {
-                var temporadas = await Api.GetTemporadasDisponiblesAsync(TorneoActual.Slug);
-                if (temporadas is { Count: > 0 })
-                {
-                    AnioActual = temporadas.Max();
-                }
-            }
+            await CargarEdicionActivaAsync();
         }
 
-        private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+        private async void OnLocationChanged(object? sender, LocationChangedEventArgs e)
         {
-            SincronizarDesdeUrl(e.Location);
+            var slugAnterior = TorneoActual.Slug;
+            SincronizarTorneoDesdeUrl(e.Location);
             _errorBoundary?.Recover();
+
+            if (!string.Equals(slugAnterior, TorneoActual.Slug, StringComparison.OrdinalIgnoreCase))
+            {
+                await CargarEdicionActivaAsync();
+            }
+
             StateHasChanged();
         }
 
-        private void SincronizarDesdeUrl(string url)
+        private void SincronizarTorneoDesdeUrl(string url)
         {
             var uri = new Uri(url);
             var path = uri.AbsolutePath.TrimStart('/');
             var primerSegmento = path.Split('/').FirstOrDefault();
             TorneoActual = TorneoConfig.ObtenerPorSlug(primerSegmento);
-
-            var query = System.Web.HttpUtility.ParseQueryString(uri.Query);
-            if (int.TryParse(query["anio"], out int anioUrl) && anioUrl > 0)
-            {
-                AnioActual = anioUrl;
-                _tieneAnioEnUrl = true;
-            }
-            else
-            {
-                _tieneAnioEnUrl = false;
-            }
         }
 
-        private void CambiarAnio(int nuevoAnio)
+        private async Task CargarEdicionActivaAsync()
         {
-            AnioActual = nuevoAnio;
-            _tieneAnioEnUrl = true;
-            var uri = new Uri(Nav.Uri);
-            var basePath = uri.GetLeftPart(UriPartial.Path);
-            Nav.NavigateTo($"{basePath}?anio={nuevoAnio}");
+            if (_ultimoSlugCargado == TorneoActual.Slug) return;
+
+            var temporadas = await Api.GetTemporadasDisponiblesAsync(TorneoActual.Slug);
+            if (temporadas is { Count: > 0 })
+            {
+                // El endpoint devuelve las ediciones ordenadas de mayor a menor (ej. ["2026-II", "2026-I"])
+                EdicionActiva = temporadas[0];
+            }
+            _ultimoSlugCargado = TorneoActual.Slug;
         }
 
         private void RecuperarError() => _errorBoundary?.Recover();

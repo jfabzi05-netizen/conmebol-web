@@ -1,0 +1,73 @@
+/* CSS for ActionButton component */
+.app-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-family: var(--font-ui, sans-serif);
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 0.6rem 1.35rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, transform 0.12s ease;
+    white-space: nowrap;
+}
+
+    .app-btn:active:not(:disabled) {
+        transform: scale(0.98);
+    }
+
+    .app-btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+/* Variante Principal: color primario del torneo */
+.app-btn-primary {
+    background-color: var(--accent-primary, #111827);
+    color: #FFFFFF;
+}
+
+    .app-btn-primary:hover:not(:disabled) {
+        filter: brightness(1.12);
+    }
+
+/* Variante Secundaria: color de acento dorado/celeste del torneo */
+.app-btn-secondary {
+    background-color: var(--accent-secondary, #E5E7EB);
+    color: var(--accent-primary, #111827);
+    font-weight: 700;
+}
+
+    .app-btn-secondary:hover:not(:disabled) {
+        filter: brightness(0.95);
+    }
+
+/* Variante Ghost / Contorno */
+.app-btn-ghost {
+    background-color: transparent;
+    border-color: var(--border-subtle, #E2E6EF);
+    color: var(--text-main, #111827);
+}
+
+    .app-btn-ghost:hover:not(:disabled) {
+        background-color: rgba(17, 24, 39, 0.05);
+    }
+
+/* Spinner integrado cuando Loading="true" */
+.app-btn-spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: app-btn-spin 0.65s linear infinite;
+}
+
+@keyframes app-btn-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
