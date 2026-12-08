@@ -24,7 +24,7 @@
                         var par = ParesSorteoPlayoff[i];
                         var llave = ObtenerLlave("PLAYOFF", i);
 
-                        <div class="match-slot playoff-pair-slot @(_haySorteoDefinido ? "defined-slot" : "")">
+                        <div class="match-slot playoff-pair-slot">
                             <div class="playoff-pair-stack">
                                 @if (_haySorteoDefinido && llave is not null)
                                 {
@@ -135,7 +135,7 @@
                         var par = ParesSorteoPlayoff[i];
                         var llave = ObtenerLlave("PLAYOFF", i);
 
-                        <div class="match-slot playoff-pair-slot @(_haySorteoDefinido ? "defined-slot" : "")">
+                        <div class="match-slot playoff-pair-slot">
                             <div class="playoff-pair-stack">
                                 @if (_haySorteoDefinido && llave is not null)
                                 {
