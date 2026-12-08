@@ -19,7 +19,7 @@
 
                 <!-- COL 1: PLAY-OFF -->
                 <div class="round-col col-playoff">
-                    @for (int i = 0; i < 4; i++) // En bottom-half usa: for (int i = 4; i < 8; i++)
+                    @for (int i = 0; i < 4; i++)
                     {
                         var par = ParesSorteoPlayoff[i];
                         var llave = ObtenerLlave("PLAYOFF", i);
@@ -44,7 +44,7 @@
 
                 <!-- COL 2: OCTAVOS DE FINAL -->
                 <div class="round-col col-octavos">
-                    @for (int i = 0; i < 4; i++) // En bottom-half usa: for (int i = 4; i < 8; i++)
+                    @for (int i = 0; i < 4; i++)
                     {
                         var llave = ObtenerLlave("OCTAVOS", i);
                         <div class="match-slot octavos-slot">
@@ -76,7 +76,6 @@
                         </div>
                     }
                 </div>
-
 
                 <!-- COL 3: CUARTOS DE FINAL -->
                 <div class="round-col col-cuartos">
@@ -136,12 +135,12 @@
                         var par = ParesSorteoPlayoff[i];
                         var llave = ObtenerLlave("PLAYOFF", i);
 
-                        <div class="match-slot playoff-pair-slot">
+                        <div class="match-slot playoff-pair-slot @(_haySorteoDefinido ? "defined-slot" : "")">
                             <div class="playoff-pair-stack">
                                 @if (_haySorteoDefinido && llave is not null)
                                 {
-                                    @RenderSlotPlayoff(llave.EquipoA, llave.ProyeccionA, par.Superior)
-                                    @RenderSlotPlayoff(llave.EquipoB, llave.ProyeccionB, par.Inferior)
+                                    @RenderSlotPlayoff(llave.EquipoB, llave.ProyeccionA, par.Superior)
+                                    @RenderSlotPlayoff(llave.EquipoA, llave.ProyeccionB, par.Inferior)
                                 }
                                 else
                                 {
@@ -161,9 +160,9 @@
                         var llave = ObtenerLlave("OCTAVOS", i);
                         <div class="match-slot octavos-slot">
                             <div class="octavos-pair">
-                                @if (_haySorteoDefinido && llave?.EquipoA is not null)
+                                @if (_haySorteoDefinido && llave?.EquipoB is not null)
                                 {
-                                    @RenderTarjetaEquipoUnico(BuscarPosicion(llave.EquipoA.Id), llave.EquipoA.Nombre, llave.EquipoA.EscudoUrl)
+                                    @RenderTarjetaEquipoUnico(BuscarPosicion(llave.EquipoB.Id), llave.EquipoB.Nombre, llave.EquipoB.EscudoUrl)
                                 }
                                 else
                                 {
@@ -174,9 +173,9 @@
                                     </div>
                                 }
 
-                                @if (_haySorteoDefinido && llave?.EquipoB is not null)
+                                @if (_haySorteoDefinido && llave?.EquipoA is not null)
                                 {
-                                    @RenderTarjetaEquipoUnico(BuscarPosicion(llave.EquipoB.Id), llave.EquipoB.Nombre, llave.EquipoB.EscudoUrl)
+                                    @RenderTarjetaEquipoUnico(BuscarPosicion(llave.EquipoA.Id), llave.EquipoA.Nombre, llave.EquipoA.EscudoUrl)
                                 }
                                 else
                                 {
