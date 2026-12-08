@@ -21,18 +21,17 @@ public sealed class TorneoApiCache
         {
             return (T?)existing.Value;
         }
-
-        var task = _inFlight.GetOrAdd(key, async _ =>
+        var task = _inFlight.GetOrAdd(key, async k =>
         {
             try
             {
                 var result = await factory();
-                _entries[key] = new CacheEntry(result, DateTime.UtcNow.Add(ttl ?? DefaultTtl));
+                _entries[k] = new CacheEntry(result, DateTime.UtcNow.Add(ttl ?? DefaultTtl));
                 return result;
             }
             finally
             {
-                _inFlight.TryRemove(key, out _);
+                _inFlight.TryRemove(k, out _);
             }
         });
 
