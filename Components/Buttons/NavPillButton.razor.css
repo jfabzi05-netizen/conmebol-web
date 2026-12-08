@@ -1,6 +1,5 @@
 /* CSS for NavPillButton component */
-.pill-btn,
-::deep .pill-btn {
+.pill-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -20,8 +19,7 @@
     }
 
 /* Variante 1: Navbar principal (fondo sólido activo con --accent-secondary) */
-.pill-solid,
-::deep .pill-solid {
+.pill-solid {
     color: #FFFFFF;
     background-color: transparent;
     border: none;
@@ -30,13 +28,11 @@
     padding: 0.55rem 1.35rem;
 }
 
-    .pill-solid:hover:not(.active):not(:disabled),
-    ::deep .pill-solid:hover:not(.active) {
+    .pill-solid:hover:not(.active):not(:disabled) {
         background-color: rgba(255, 255, 255, 0.14);
     }
 
-    .pill-solid.active,
-    ::deep .pill-solid.active {
+    .pill-solid.active {
         background-color: var(--accent-secondary);
         color: var(--accent-primary);
         font-weight: 700;

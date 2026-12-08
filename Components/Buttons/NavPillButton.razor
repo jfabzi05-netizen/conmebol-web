@@ -1,8 +1,11 @@
-﻿@if (!string.IsNullOrWhiteSpace(Href))
+﻿@implements IDisposable
+@inject NavigationManager Nav
+
+@if (!string.IsNullOrWhiteSpace(Href))
 {
-    <NavLink href="@Href" Match="@Match" class="@($"pill-btn pill-{Variant} {CssClass}")">
+    <a href="@Href" class="pill-btn pill-@Variant @(EsActivo ? "active" : "") @CssClass">
         @ChildContent
-    </NavLink>
+    </a>
 }
 else
 {
@@ -10,7 +13,7 @@ else
             role="@Role"
             aria-selected="@AriaSelected"
             disabled="@Disabled"
-            class="@($"pill-btn pill-{Variant} {(Active ? "active" : "")} {CssClass}")"
+            class="pill-btn pill-@Variant @(Active ? "active" : "") @CssClass"
             @onclick="OnClick">
         @ChildContent
     </button>
@@ -27,4 +30,35 @@ else
     [Parameter] public bool? AriaSelected { get; set; }
     [Parameter] public string? CssClass { get; set; }
     [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+    private bool EsActivo => Active || EvaluarRutaActiva();
+
+    protected override void OnInitialized()
+    {
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private bool EvaluarRutaActiva()
+    {
+        if (string.IsNullOrWhiteSpace(Href)) return false;
+
+        var rutaActual = "/" + Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Trim('/');
+        var rutaDestino = "/" + Href.Split('?', '#')[0].Trim('/');
+
+        if (Match == NavLinkMatch.All)
+            return string.Equals(rutaActual, rutaDestino, StringComparison.OrdinalIgnoreCase);
+
+        return string.Equals(rutaActual, rutaDestino, StringComparison.OrdinalIgnoreCase) ||
+               (rutaDestino.Length > 1 && rutaActual.StartsWith(rutaDestino + "/", StringComparison.OrdinalIgnoreCase));
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+    }
 }
