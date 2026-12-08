@@ -12,7 +12,7 @@ namespace CONMEBOL_Web.Components.Layout
 
         private ErrorBoundary? _errorBoundary;
         private TorneoConfig TorneoActual { get; set; } = TorneoConfig.ObtenerPorSlug("libertadores");
-        private string EdicionActiva { get; set; } = "2026-I";
+        private string EdicionActiva { get; set; } = $"{DateTime.Now.Year}-I";
         private readonly Dictionary<string, string> _edicionesPorTorneo = new(StringComparer.OrdinalIgnoreCase);
 
         protected override async Task OnInitializedAsync()
@@ -53,9 +53,9 @@ namespace CONMEBOL_Web.Components.Layout
 
         private async Task CargarEdicionActivaAsync(string slugObjetivo)
         {
-            var temporadas = await Api.GetTemporadasDisponiblesAsync(slugObjetivo);
-            var edicionResuelta = temporadas is { Count: > 0 }
-                ? temporadas[0]
+            var completa = await Api.GetVistaCompletaAsync(slugObjetivo);
+            var edicionResuelta = !string.IsNullOrWhiteSpace(completa?.EdicionActiva)
+                ? completa.EdicionActiva
                 : $"{DateTime.Now.Year}-I";
 
             _edicionesPorTorneo[slugObjetivo] = edicionResuelta;

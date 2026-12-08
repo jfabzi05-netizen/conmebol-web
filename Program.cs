@@ -3,11 +3,10 @@ using CONMEBOL_Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-var apiUrl = Environment.GetEnvironmentVariable("API_URL") ?? "http://localhost:8080/";
+var apiUrl = Environment.GetEnvironmentVariable("API_URL") ?? "http://127.0.0.1:8080/";
 if (!apiUrl.EndsWith('/')) apiUrl += "/";
 
 builder.Services.AddScoped<TorneoApiCache>();
@@ -19,7 +18,6 @@ builder.Services.AddHttpClient<TorneoApiService>(client =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);

@@ -5,13 +5,26 @@ using CONMEBOL_Web.Models;
 
 namespace CONMEBOL_Web.Services;
 
+public sealed record VistaTorneoCompletaDto(
+    string Torneo,
+    string EdicionActiva,
+    List<string> EdicionesDisponibles,
+    EstadoTemporada Estado,
+    VistaCarruselDto Carrusel,
+    VistaPartidosDto Partidos,
+    VistaFasePreviaDto FasePrevia,
+    VistaFaseLigaDto FaseLiga,
+    VistaFaseFinalDto FaseFinal,
+    VistaSorteosDto Sorteos
+);
+
 public sealed class TorneoApiCache
 {
     private sealed record CacheEntry(object? Value, DateTime ExpiresAtUtc);
 
     private readonly ConcurrentDictionary<string, CacheEntry> _entries = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<string, Task<object?>> _inFlight = new(StringComparer.OrdinalIgnoreCase);
-    private static readonly TimeSpan DefaultTtl = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan DefaultTtl = TimeSpan.FromSeconds(45);
 
     public async Task<T?> GetOrAddAsync<T>(string key, Func<Task<T?>> factory, TimeSpan? ttl = null)
     {
@@ -21,6 +34,7 @@ public sealed class TorneoApiCache
         {
             return (T?)existing.Value;
         }
+
         var task = _inFlight.GetOrAdd(key, async k =>
         {
             try
@@ -38,21 +52,7 @@ public sealed class TorneoApiCache
         return (T?)await task;
     }
 
-    public void InvalidarTodo()
-    {
-        _entries.Clear();
-    }
-
-    public void InvalidarPorPrefijo(string prefijo)
-    {
-        foreach (var key in _entries.Keys)
-        {
-            if (key.StartsWith(prefijo, StringComparison.OrdinalIgnoreCase))
-            {
-                _entries.TryRemove(key, out _);
-            }
-        }
-    }
+    public void InvalidarTodo() => _entries.Clear();
 }
 
 public class TorneoApiService
@@ -77,98 +77,85 @@ public class TorneoApiService
             : $"{baseUrl}?edicion={Uri.EscapeDataString(edicion.Trim())}";
 
     // =========================================================================
-    // 1. CONSULTAS GENERALES Y ESTADO
+    // ENDPOINT MAESTRO UNIFICADO (1 sola llamada HTTP por torneo/edición)
     // =========================================================================
 
-    public Task<EstadoTemporadaDto?> GetEstadoTemporadaAsync(
+    public Task<VistaTorneoCompletaDto?> GetVistaCompletaAsync(
         string torneo,
         string? edicion = null,
         CancellationToken ct = default)
+    {
+        var slug = torneo.Trim().ToLowerInvariant();
+        var key = $"completo:{slug}:{(string.IsNullOrWhiteSpace(edicion) ? "ACTIVA" : edicion.Trim())}";
+        var url = ConEdicion($"api/torneos/{slug}/completo", edicion);
+
+        return _cache.GetOrAddAsync(key, () => _http.GetFromJsonAsync<VistaTorneoCompletaDto>(url, JsonOptions, ct));
+    }
+
+    // =========================================================================
+    // VISTAS DERIVADAS DE LA RESPUESTA MAESTRA (0 HTTP EXTRA)
+    // =========================================================================
+
+    public async Task<VistaSorteosDto?> GetVistaSorteosAsync(string torneo, string? edicion = null, CancellationToken ct = default)
+        => (await GetVistaCompletaAsync(torneo, edicion, ct))?.Sorteos;
+
+    public async Task<VistaFasePreviaDto?> GetVistaFasePreviaAsync(string torneo, string? edicion = null, CancellationToken ct = default)
+        => (await GetVistaCompletaAsync(torneo, edicion, ct))?.FasePrevia;
+
+    public async Task<VistaFaseLigaDto?> GetVistaFaseLigaAsync(string torneo, string? edicion = null, CancellationToken ct = default)
+        => (await GetVistaCompletaAsync(torneo, edicion, ct))?.FaseLiga;
+
+    public async Task<VistaFaseFinalDto?> GetVistaFaseFinalAsync(string torneo, string? edicion = null, CancellationToken ct = default)
+        => (await GetVistaCompletaAsync(torneo, edicion, ct))?.FaseFinal;
+
+    public async Task<VistaCarruselDto?> GetVistaCarruselAsync(string torneo, string? edicion = null, CancellationToken ct = default)
+        => (await GetVistaCompletaAsync(torneo, edicion, ct))?.Carrusel;
+
+    public async Task<VistaPartidosDto?> GetVistaPartidosAsync(string torneo, string? edicion = null, CancellationToken ct = default)
+        => (await GetVistaCompletaAsync(torneo, edicion, ct))?.Partidos;
+
+    public async Task<List<string>> GetTemporadasDisponiblesAsync(string torneo, CancellationToken ct = default)
+    {
+        try
+        {
+            var completa = await GetVistaCompletaAsync(torneo, null, ct);
+            if (completa?.EdicionesDisponibles is { Count: > 0 })
+            {
+                return completa.EdicionesDisponibles;
+            }
+        }
+        catch
+        {
+            // Fallback si aún no responde el backend
+        }
+
+        return [$"{DateTime.Now.Year}-I"];
+    }
+
+    public Task<EstadoTemporadaDto?> GetEstadoTemporadaAsync(string torneo, string? edicion = null, CancellationToken ct = default)
     {
         var url = ConEdicion($"api/torneos/{torneo}/estado", edicion);
         return _cache.GetOrAddAsync(url, () => _http.GetFromJsonAsync<EstadoTemporadaDto>(url, JsonOptions, ct));
     }
 
-    public async Task<List<EquipoDisponibleDto>> GetEquiposDisponiblesAsync(
-        string edicion = "2026-I",
-        CancellationToken ct = default)
+    public async Task<List<EquipoDisponibleDto>> GetEquiposDisponiblesAsync(string edicion = "2026-I", CancellationToken ct = default)
     {
         var url = ConEdicion("api/torneos/equipos-disponibles", edicion);
         var result = await _cache.GetOrAddAsync(url, () => _http.GetFromJsonAsync<List<EquipoDisponibleDto>>(url, JsonOptions, ct));
         return result ?? [];
     }
 
-    // =========================================================================
-    // 2. CONSULTAS POR APARTADO (1 SOLA PETICIÓN POR VISTA + CACHÉ)
-    // =========================================================================
-
-    public Task<VistaSorteosDto?> GetVistaSorteosAsync(
-        string torneo,
-        string? edicion = null,
-        CancellationToken ct = default)
-    {
-        var url = ConEdicion($"api/torneos/{torneo}/vista-sorteos", edicion);
-        return _cache.GetOrAddAsync(url, () => _http.GetFromJsonAsync<VistaSorteosDto>(url, JsonOptions, ct));
-    }
-
-    public Task<VistaFasePreviaDto?> GetVistaFasePreviaAsync(
-        string torneo,
-        string? edicion = null,
-        CancellationToken ct = default)
-    {
-        var url = ConEdicion($"api/torneos/{torneo}/vista-fase-previa", edicion);
-        return _cache.GetOrAddAsync(url, () => _http.GetFromJsonAsync<VistaFasePreviaDto>(url, JsonOptions, ct));
-    }
-
-    public Task<VistaFaseLigaDto?> GetVistaFaseLigaAsync(
-        string torneo,
-        string? edicion = null,
-        CancellationToken ct = default)
-    {
-        var url = ConEdicion($"api/torneos/{torneo}/vista-fase-liga", edicion);
-        return _cache.GetOrAddAsync(url, () => _http.GetFromJsonAsync<VistaFaseLigaDto>(url, JsonOptions, ct));
-    }
-
-    public Task<VistaFaseFinalDto?> GetVistaFaseFinalAsync(
-        string torneo,
-        string? edicion = null,
-        CancellationToken ct = default)
-    {
-        var url = ConEdicion($"api/torneos/{torneo}/vista-fase-final", edicion);
-        return _cache.GetOrAddAsync(url, () => _http.GetFromJsonAsync<VistaFaseFinalDto>(url, JsonOptions, ct));
-    }
-
-    public Task<DetallePartidoDto?> GetDetallePartidoAsync(
-        long partidoId,
-        CancellationToken ct = default)
+    public Task<DetallePartidoDto?> GetDetallePartidoAsync(long partidoId, CancellationToken ct = default)
     {
         var url = $"api/torneos/partidos/{partidoId}/detalle";
         return _cache.GetOrAddAsync(url, () => _http.GetFromJsonAsync<DetallePartidoDto>(url, JsonOptions, ct));
     }
 
-    public Task<VistaCarruselDto?> GetVistaCarruselAsync(
-        string torneo,
-        string? edicion = null,
-        CancellationToken ct = default)
-    {
-        var url = ConEdicion($"api/torneos/{torneo}/carrusel", edicion);
-        return _cache.GetOrAddAsync(url, () => _http.GetFromJsonAsync<VistaCarruselDto>(url, JsonOptions, ct));
-    }
+    // =========================================================================
+    // ACCIONES DE ESCRITURA (INVALIDAN CACHÉ AUTOMÁTICAMENTE)
+    // =========================================================================
 
-    public Task<VistaPartidosDto?> GetVistaPartidosAsync(
-        string torneo,
-        string? edicion = null,
-        CancellationToken ct = default)
-    {
-        var url = ConEdicion($"api/torneos/{torneo}/partidos", edicion);
-        return _cache.GetOrAddAsync(url, () => _http.GetFromJsonAsync<VistaPartidosDto>(url, JsonOptions, ct));
-    }
-
-    public async Task ActualizarPartidoAsync(
-        long partidoId,
-        DateTime? fechaHora,
-        string? estadio,
-        CancellationToken ct = default)
+    public async Task ActualizarPartidoAsync(long partidoId, DateTime? fechaHora, string? estadio, CancellationToken ct = default)
     {
         var payload = new ActualizarPartidoRequest(fechaHora, estadio);
         var response = await _http.PatchAsJsonAsync($"api/torneos/partidos/{partidoId}", payload, JsonOptions, ct);
@@ -176,55 +163,33 @@ public class TorneoApiService
         _cache.InvalidarTodo();
     }
 
-    // =========================================================================
-    // 3. ACCIONES DE INSCRIPCIÓN, SORTEOS Y RESULTADOS (INVALIDAN CACHÉ)
-    // =========================================================================
-
-    public async Task InscribirEquiposAsync(
-        string torneo,
-        string edicion,
-        List<EquipoInscritoRequest> directosLiga,
-        List<EquipoInscritoRequest> fasePrevia,
-        CancellationToken ct = default)
+    public async Task InscribirEquiposAsync(string torneo, string edicion, List<EquipoInscritoRequest> directosLiga, List<EquipoInscritoRequest> fasePrevia, CancellationToken ct = default)
     {
         var payload = new InscripcionRequest(directosLiga, fasePrevia);
-        var response = await _http.PostAsJsonAsync(
-            ConEdicion($"api/torneos/{torneo}/inscribir", edicion), payload, JsonOptions, ct);
+        var response = await _http.PostAsJsonAsync(ConEdicion($"api/torneos/{torneo}/inscribir", edicion), payload, JsonOptions, ct);
         await EnsureSuccessWithMessageAsync(response, ct);
         _cache.InvalidarTodo();
     }
 
-    public async Task<VistaSorteosDto?> SortearFasePreviaAsync(
-        string torneo,
-        string edicion = "2026-I",
-        CancellationToken ct = default)
+    public async Task<VistaSorteosDto?> SortearFasePreviaAsync(string torneo, string edicion = "2026-I", CancellationToken ct = default)
     {
-        var response = await _http.PostAsync(
-            ConEdicion($"api/torneos/{torneo}/sortear/previa", edicion), null, ct);
+        var response = await _http.PostAsync(ConEdicion($"api/torneos/{torneo}/sortear/previa", edicion), null, ct);
         await EnsureSuccessWithMessageAsync(response, ct);
         _cache.InvalidarTodo();
         return await response.Content.ReadFromJsonAsync<VistaSorteosDto>(JsonOptions, ct);
     }
 
-    public async Task<VistaSorteosDto?> SortearFaseLigaAsync(
-        string torneo,
-        string edicion = "2026-I",
-        CancellationToken ct = default)
+    public async Task<VistaSorteosDto?> SortearFaseLigaAsync(string torneo, string edicion = "2026-I", CancellationToken ct = default)
     {
-        var response = await _http.PostAsync(
-            ConEdicion($"api/torneos/{torneo}/sortear/liga", edicion), null, ct);
+        var response = await _http.PostAsync(ConEdicion($"api/torneos/{torneo}/sortear/liga", edicion), null, ct);
         await EnsureSuccessWithMessageAsync(response, ct);
         _cache.InvalidarTodo();
         return await response.Content.ReadFromJsonAsync<VistaSorteosDto>(JsonOptions, ct);
     }
 
-    public async Task<VistaSorteosDto?> SortearFaseEliminatoriaAsync(
-        string torneo,
-        string edicion = "2026-I",
-        CancellationToken ct = default)
+    public async Task<VistaSorteosDto?> SortearFaseEliminatoriaAsync(string torneo, string edicion = "2026-I", CancellationToken ct = default)
     {
-        var response = await _http.PostAsync(
-            ConEdicion($"api/torneos/{torneo}/sortear/eliminatoria", edicion), null, ct);
+        var response = await _http.PostAsync(ConEdicion($"api/torneos/{torneo}/sortear/eliminatoria", edicion), null, ct);
         await EnsureSuccessWithMessageAsync(response, ct);
         _cache.InvalidarTodo();
         return await response.Content.ReadFromJsonAsync<VistaSorteosDto>(JsonOptions, ct);
@@ -232,10 +197,7 @@ public class TorneoApiService
 
     private sealed record CrearTemporadaResponse(string Edicion);
 
-    public async Task<string> CrearNuevaTemporadaAsync(
-        string? edicion = null,
-        bool mismoAnio = true,
-        CancellationToken ct = default)
+    public async Task<string> CrearNuevaTemporadaAsync(string? edicion = null, bool mismoAnio = true, CancellationToken ct = default)
     {
         var query = new List<string> { $"mismoAnio={mismoAnio.ToString().ToLowerInvariant()}" };
         if (!string.IsNullOrWhiteSpace(edicion))
@@ -273,31 +235,6 @@ public class TorneoApiService
         var response = await _http.PutAsJsonAsync($"api/torneos/partidos/{partidoId}/resultado", payload, JsonOptions, ct);
         await EnsureSuccessWithMessageAsync(response, ct);
         _cache.InvalidarTodo();
-    }
-
-    public async Task<List<string>> GetTemporadasDisponiblesAsync(string torneo, CancellationToken ct = default)
-    {
-        var url = $"api/torneos/{torneo.ToLowerInvariant()}/temporadas";
-
-        var cached = await _cache.GetOrAddAsync<List<string>>(url, async () =>
-        {
-            try
-            {
-                var ediciones = await _http.GetFromJsonAsync<List<string>>(url, JsonOptions, ct);
-                if (ediciones is { Count: > 0 })
-                {
-                    return ediciones.Distinct().ToList();
-                }
-            }
-            catch
-            {
-                // Fallback si aún no hay respuesta del endpoint
-            }
-
-            return null;
-        }, ttl: TimeSpan.FromMinutes(5));
-
-        return cached is { Count: > 0 } ? cached : [$"{DateTime.Now.Year}-I"];
     }
 
     private static async Task EnsureSuccessWithMessageAsync(HttpResponseMessage response, CancellationToken ct)
