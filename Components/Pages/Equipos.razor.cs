@@ -10,9 +10,9 @@ public partial class Equipos
     [Inject] private NavigationManager Nav { get; set; } = default!;
 
     [Parameter] public string Torneo { get; set; } = "libertadores";
-    [CascadingParameter(Name = "EdicionActiva")] public string EdicionCascada { get; set; } = "2026-I";
+    [CascadingParameter(Name = "EdicionActiva")] public string? EdicionCascada { get; set; }
 
-    private string EdicionActual => !string.IsNullOrWhiteSpace(EdicionCascada) ? EdicionCascada : "2026-I";
+    private string EdicionActual => EdicionCascada ?? "";
     private string TorneoNormalizado => string.IsNullOrWhiteSpace(Torneo) ? "libertadores" : Torneo.ToLowerInvariant();
     private string NombreTorneo => TorneoNormalizado == "sudamericana" ? "CONMEBOL Sudamericana" : "CONMEBOL Libertadores";
 
@@ -27,6 +27,12 @@ public partial class Equipos
 
     protected override async Task OnParametersSetAsync()
     {
+        if (string.IsNullOrWhiteSpace(EdicionActual))
+        {
+            _cargando = true;
+            return;
+        }
+
         if (_ultimoTorneoCargado == TorneoNormalizado && _ultimaEdicionCargada == EdicionActual && !_cargando)
             return;
 

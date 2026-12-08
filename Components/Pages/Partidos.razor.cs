@@ -7,9 +7,9 @@ public partial class Partidos
 {
     [Parameter] public string Torneo { get; set; } = "libertadores";
     [CascadingParameter] public TorneoConfig? Config { get; set; }
-    [CascadingParameter(Name = "EdicionActiva")] public string EdicionCascada { get; set; } = "2026-I";
+    [CascadingParameter(Name = "EdicionActiva")] public string? EdicionCascada { get; set; }
 
-    private string EdicionActual => !string.IsNullOrWhiteSpace(EdicionCascada) ? EdicionCascada : "2026-I";
+    private string EdicionActual => EdicionCascada ?? "";
     private TorneoConfig ConfigActual => Config ?? TorneoConfig.ObtenerPorSlug(Torneo);
 
     private List<PartidoResumenDto> TodosLosPartidos { get; set; } = [];
@@ -69,6 +69,12 @@ public partial class Partidos
 
     protected override async Task OnParametersSetAsync()
     {
+        if (string.IsNullOrWhiteSpace(EdicionActual))
+        {
+            Cargando = true;
+            return;
+        }
+
         var slug = string.IsNullOrWhiteSpace(Torneo) ? ConfigActual.Slug : Torneo.ToLowerInvariant();
         if (slug == _ultimoSlugCargado && EdicionActual == _ultimaEdicionCargada && TodosLosPartidos.Count > 0)
         {

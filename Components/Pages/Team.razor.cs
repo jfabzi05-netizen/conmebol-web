@@ -10,9 +10,9 @@ public partial class Team
 
     [Parameter] public string Torneo { get; set; } = "libertadores";
     [Parameter] public string EquipoId { get; set; } = "";
-    [CascadingParameter(Name = "EdicionActiva")] public string EdicionCascada { get; set; } = "2026-I";
+    [CascadingParameter(Name = "EdicionActiva")] public string? EdicionCascada { get; set; }
 
-    private string EdicionActual => !string.IsNullOrWhiteSpace(EdicionCascada) ? EdicionCascada : "2026-I";
+    private string EdicionActual => EdicionCascada ?? "";
     private string TorneoNormalizado => string.IsNullOrWhiteSpace(Torneo) ? "libertadores" : Torneo.ToLowerInvariant();
     private string NombreTorneo => TorneoNormalizado == "sudamericana" ? "CONMEBOL Sudamericana" : "CONMEBOL Libertadores";
     private string TituloPagina => _equipo?.Nombre ?? "Club";
@@ -36,6 +36,12 @@ public partial class Team
 
     protected override async Task OnParametersSetAsync()
     {
+        if (string.IsNullOrWhiteSpace(EdicionActual))
+        {
+            _cargando = true;
+            return;
+        }
+
         await CargarEquipoAsync();
     }
 

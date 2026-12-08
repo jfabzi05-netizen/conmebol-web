@@ -19,33 +19,6 @@
         background-color: #EFF1F6;
     }
 
-/* Banner integrado dentro del fondo continuo de main */
-.sponsor-strip {
-    width: 100%;
-    margin-top: auto;
-    padding: 0 1.5rem 2.5rem 1.5rem;
-}
-
-.sponsor-strip-inner {
-    max-width: 1140px;
-    margin: 0 auto;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.sponsor-banner-img {
-    height: 80px;
-    max-width: 100%;
-    object-fit: cover;
-}
-
-@media (max-width: 768px) {
-    .sponsor-banner-img {
-        height: 100px;
-    }
-}
-
 #blazor-error-ui {
     color-scheme: light only;
     background: lightyellow;

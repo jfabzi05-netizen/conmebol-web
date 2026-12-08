@@ -1,4 +1,5 @@
-﻿@page "/{Torneo}"
+﻿@page "/"
+@page "/{Torneo}"
 @rendermode InteractiveServer
 @using CONMEBOL_Web.Models
 @using CONMEBOL_Web.Services
@@ -15,46 +16,34 @@
 </div>
 
 @code {
-    [Parameter] public string Torneo { get; set; } = "libertadores";
+    [Parameter] public string? Torneo { get; set; }
     [CascadingParameter] public TorneoConfig? Config { get; set; }
     [CascadingParameter(Name = "EdicionActiva")] public string? EdicionActiva { get; set; }
     [Inject] private TorneoApiService Api { get; set; } = default!;
 
-    private TorneoConfig ConfigActual => Config ?? TorneoConfig.ObtenerPorSlug(Torneo);
-    private string _edicionEfectiva = "2026-I";
+    private string SlugNormalizado => string.IsNullOrWhiteSpace(Torneo) ? "libertadores" : Torneo.Trim().ToLowerInvariant();
+    private TorneoConfig ConfigActual => Config ?? TorneoConfig.ObtenerPorSlug(SlugNormalizado);
+
+    private string? _edicionEfectiva;
     private string? _ultimoSlugCargado;
-    private string? _edicionActivaCache;
 
     protected override async Task OnParametersSetAsync()
     {
-        var slug = string.IsNullOrWhiteSpace(Torneo) ? "libertadores" : Torneo.Trim().ToLowerInvariant();
-
-        if (slug != _ultimoSlugCargado)
-        {
-            _ultimoSlugCargado = slug;
-            _edicionActivaCache = null;
-        }
-
-        // 1. Si MainLayout ya resolvió la edición activa, úsala directamente
         if (!string.IsNullOrWhiteSpace(EdicionActiva))
         {
             _edicionEfectiva = EdicionActiva;
+            _ultimoSlugCargado = SlugNormalizado;
             return;
         }
 
-        // 2. Fallback si se renderiza de forma aislada: el endpoint devuelve la activa primero
-        if (string.IsNullOrWhiteSpace(_edicionActivaCache))
+        if (_ultimoSlugCargado != SlugNormalizado || string.IsNullOrWhiteSpace(_edicionEfectiva))
         {
-            var lista = await Api.GetTemporadasDisponiblesAsync(slug);
+            _ultimoSlugCargado = SlugNormalizado;
+            var lista = await Api.GetTemporadasDisponiblesAsync(SlugNormalizado);
             if (lista is { Count: > 0 })
             {
-                _edicionActivaCache = lista[0];
+                _edicionEfectiva = lista[0];
             }
-        }
-
-        if (!string.IsNullOrWhiteSpace(_edicionActivaCache))
-        {
-            _edicionEfectiva = _edicionActivaCache;
         }
     }
 }

@@ -10,11 +10,11 @@
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["CONMEBOL_Web.styles.css"]" />
     <ImportMap />
-    <HeadOutlet @rendermode="InteractiveServer" />
+    <HeadOutlet @rendermode="new InteractiveServerRenderMode(prerender: false)" />
 </head>
 
 <body>
-    <Routes @rendermode="InteractiveServer" />
+    <Routes @rendermode="new InteractiveServerRenderMode(prerender: false)" />
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
 
@@ -82,16 +82,7 @@
                     }
                 };
             })();
-
-            window.scrollCarruselVideos = (track, direccion) => {
-                if (!track) return;
-                const card = track.querySelector('.video-card');
-                const ancho = card ? card.getBoundingClientRect().width + 18.4 : 308;
-                track.scrollBy({ left: ancho * direccion, behavior: 'smooth' });
-            };
     </script>
-
-
 </body>
 
 </html>

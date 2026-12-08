@@ -30,8 +30,6 @@ namespace CONMEBOL_Web.Components.Layout
 
             if (!string.Equals(slugAnterior, TorneoActual.Slug, StringComparison.OrdinalIgnoreCase))
             {
-                EdicionActiva = null;
-                await InvokeAsync(StateHasChanged);
                 await CargarEdicionActivaAsync();
             }
 
