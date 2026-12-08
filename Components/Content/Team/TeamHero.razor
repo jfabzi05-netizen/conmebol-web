@@ -36,32 +36,29 @@
 
             @if (MostrarTabPosiciones || MostrarTabResultados || MostrarTabProximos)
             {
-                <nav class="hero-subnav" aria-label="Secciones del equipo">
+                <nav class="hero-subnav" role="tablist" aria-label="Secciones del equipo">
                     @if (MostrarTabPosiciones)
                     {
-                        <button type="button"
-                                class="subnav-link @(TabActivo == "posiciones" ? "active" : "")"
-                                @onclick='() => SeleccionarTabAsync("posiciones")'>
+                        <SubnavTabButton Active="@(TabActivo == "posiciones")"
+                                         OnClick='() => SeleccionarTabAsync("posiciones")'>
                             Posiciones
-                        </button>
+                        </SubnavTabButton>
                     }
 
                     @if (MostrarTabResultados)
                     {
-                        <button type="button"
-                                class="subnav-link @(TabActivo == "resultados" ? "active" : "")"
-                                @onclick='() => SeleccionarTabAsync("resultados")'>
+                        <SubnavTabButton Active="@(TabActivo == "resultados")"
+                                         OnClick='() => SeleccionarTabAsync("resultados")'>
                             Resultados
-                        </button>
+                        </SubnavTabButton>
                     }
 
                     @if (MostrarTabProximos)
                     {
-                        <button type="button"
-                                class="subnav-link @(TabActivo == "proximos" ? "active" : "")"
-                                @onclick='() => SeleccionarTabAsync("proximos")'>
+                        <SubnavTabButton Active="@(TabActivo == "proximos")"
+                                         OnClick='() => SeleccionarTabAsync("proximos")'>
                             Próximos
-                        </button>
+                        </SubnavTabButton>
                     }
                 </nav>
             }

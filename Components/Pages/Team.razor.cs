@@ -10,10 +10,9 @@ public partial class Team
 
     [Parameter] public string Torneo { get; set; } = "libertadores";
     [Parameter] public string EquipoId { get; set; } = "";
-    [CascadingParameter(Name = "AnioSeleccionado")] public int AnioCascada { get; set; } = 2026;
-    [SupplyParameterFromQuery(Name = "anio")] public int? AnioQuery { get; set; }
+    [CascadingParameter(Name = "EdicionActiva")] public string EdicionCascada { get; set; } = "2026-I";
 
-    private int AnioActual => AnioQuery ?? (AnioCascada > 0 ? AnioCascada : 2026);
+    private string EdicionActual => !string.IsNullOrWhiteSpace(EdicionCascada) ? EdicionCascada : "2026-I";
     private string TorneoNormalizado => string.IsNullOrWhiteSpace(Torneo) ? "libertadores" : Torneo.ToLowerInvariant();
     private string NombreTorneo => TorneoNormalizado == "sudamericana" ? "CONMEBOL Sudamericana" : "CONMEBOL Libertadores";
     private string TituloPagina => _equipo?.Nombre ?? "Club";
@@ -46,8 +45,8 @@ public partial class Team
 
         try
         {
-            var vistaPartidosTask = Api.GetVistaPartidosAsync(TorneoNormalizado, AnioActual);
-            var vistaLigaTask = Api.GetVistaFaseLigaAsync(TorneoNormalizado, AnioActual);
+            var vistaPartidosTask = Api.GetVistaPartidosAsync(TorneoNormalizado, EdicionActual);
+            var vistaLigaTask = Api.GetVistaFaseLigaAsync(TorneoNormalizado, EdicionActual);
 
             await Task.WhenAll(vistaPartidosTask, vistaLigaTask);
 

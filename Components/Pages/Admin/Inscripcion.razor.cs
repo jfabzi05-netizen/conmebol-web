@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using CONMEBOL_Web.Models;
 using Microsoft.AspNetCore.Components;
 
@@ -5,11 +6,32 @@ namespace CONMEBOL_Web.Components.Pages.Admin;
 
 public partial class Inscripcion
 {
-    [SupplyParameterFromQuery(Name = "anio")] public int? AnioQuery { get; set; }
-    [SupplyParameterFromQuery(Name = "origen")] public string? OrigenQuery { get; set; }
+    [Parameter] public string? Torneo { get; set; }
+    [CascadingParameter(Name = "EdicionActiva")] public string? EdicionCascada { get; set; }
 
-    private int AnioActual => AnioQuery is > 0 ? AnioQuery.Value : DateTime.Now.Year;
-    private string TorneoOrigen => string.IsNullOrWhiteSpace(OrigenQuery) ? "libertadores" : OrigenQuery.ToLowerInvariant();
+    private string TorneoOrigen => string.IsNullOrWhiteSpace(Torneo) ? "libertadores" : Torneo.Trim().ToLowerInvariant();
+
+    private int _anioInput = DateTime.Now.Year;
+    private string _romanoInput = "I";
+
+    private string RomanoNormalizado => (_romanoInput ?? string.Empty).Trim().ToUpperInvariant();
+    private string EdicionFormateada => $"{_anioInput}-{(string.IsNullOrEmpty(RomanoNormalizado) ? "?" : RomanoNormalizado)}";
+
+    private static readonly Regex RegexRomano = new(
+        @"^(?=[MDCLXVI])M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$",
+        RegexOptions.Compiled);
+
+    private HashSet<string> _edicionesExistentes = new(StringComparer.OrdinalIgnoreCase);
+
+    private bool EdicionFormatoValido =>
+        _anioInput is >= 2000 and <= 2100 &&
+        !string.IsNullOrEmpty(RomanoNormalizado) &&
+        RegexRomano.IsMatch(RomanoNormalizado);
+
+    private bool EdicionYaExiste =>
+        EdicionFormatoValido && _edicionesExistentes.Contains(EdicionFormateada);
+
+    private bool EdicionValida => EdicionFormatoValido && !EdicionYaExiste;
 
     private List<EquipoDisponibleDto> _catalogo = [];
     private Dictionary<string, EquipoDisponibleDto> _catalogoMap = new(StringComparer.OrdinalIgnoreCase);
@@ -17,9 +39,8 @@ public partial class Inscripcion
 
     private bool _cargando = true;
     private bool _enviando;
-    private bool _yaInscritos;
     private string? _errorMensaje;
-    private int _ultimoAnioCargado;
+    private bool _catalogoCargado;
 
     private IEnumerable<SlotCupo> TodosLosSlots => _bloques.SelectMany(b => b.Slots);
 
@@ -33,29 +54,61 @@ public partial class Inscripcion
         TotalFgLib == 31 && TotalFpLib == 10 &&
         TotalFgSud == 18 && TotalFpSud == 18;
 
-    protected override async Task OnParametersSetAsync()
-    {
-        if (_ultimoAnioCargado == AnioActual && _bloques.Count > 0)
-            return;
+    private bool PuedeCrearEInscribir => EdicionValida && FormularioCompleto && !_enviando;
 
-        _ultimoAnioCargado = AnioActual;
+    protected override async Task OnInitializedAsync()
+    {
+        SugerirSiguienteEdicion(EdicionCascada);
+        await CargarDatosInicialesAsync();
+    }
+
+    private void SugerirSiguienteEdicion(string? edicionActiva)
+    {
+        if (string.IsNullOrWhiteSpace(edicionActiva)) return;
+
+        var partes = edicionActiva.Split('-', StringSplitOptions.RemoveEmptyEntries);
+        if (partes.Length == 2 && int.TryParse(partes[0], out int anio))
+        {
+            _anioInput = anio;
+            _romanoInput = IncrementarRomano(partes[1].Trim().ToUpperInvariant());
+        }
+    }
+
+    private static string IncrementarRomano(string actual) => actual switch
+    {
+        "I" => "II",
+        "II" => "III",
+        "III" => "IV",
+        "IV" => "V",
+        "V" => "VI",
+        _ => "I"
+    };
+
+    private async Task CargarDatosInicialesAsync()
+    {
+        if (_catalogoCargado) return;
+
         _cargando = true;
         _errorMensaje = null;
 
         try
         {
-            var estLibTask = Api.GetEstadoTemporadaAsync("libertadores", AnioActual);
-            var estSudTask = Api.GetEstadoTemporadaAsync("sudamericana", AnioActual);
-            var clubesTask = Api.GetEquiposDisponiblesAsync(AnioActual);
+            var tempLibTask = Api.GetTemporadasDisponiblesAsync("libertadores");
+            var tempSudTask = Api.GetTemporadasDisponiblesAsync("sudamericana");
+            var clubesTask = Api.GetEquiposDisponiblesAsync(EdicionCascada ?? "2026-I");
 
-            await Task.WhenAll(estLibTask, estSudTask, clubesTask);
+            await Task.WhenAll(tempLibTask, tempSudTask, clubesTask);
 
-            var estLib = await estLibTask;
-            var estSud = await estSudTask;
+            _edicionesExistentes = new HashSet<string>(
+                (await tempLibTask).Concat(await tempSudTask),
+                StringComparer.OrdinalIgnoreCase);
 
-            _yaInscritos =
-                (estLib is not null && !string.Equals(estLib.Estado, "SIN_EQUIPOS", StringComparison.OrdinalIgnoreCase)) &&
-                (estSud is not null && !string.Equals(estSud.Estado, "SIN_EQUIPOS", StringComparison.OrdinalIgnoreCase));
+            while (_edicionesExistentes.Contains(EdicionFormateada))
+            {
+                string siguiente = IncrementarRomano(RomanoNormalizado);
+                if (siguiente == "I") _anioInput++;
+                _romanoInput = siguiente;
+            }
 
             _catalogo = (await clubesTask)
                 .OrderBy(c => c.RankingConmebol ?? 9999)
@@ -65,6 +118,7 @@ public partial class Inscripcion
             _catalogoMap = _catalogo.ToDictionary(c => c.Id, StringComparer.OrdinalIgnoreCase);
 
             ConstruirEstructuraCupos();
+            _catalogoCargado = true;
         }
         catch (Exception ex)
         {
@@ -174,13 +228,31 @@ public partial class Inscripcion
 
     private async Task ConfirmarInscripcionAmbosAsync()
     {
-        if (!FormularioCompleto || _enviando) return;
+        if (!PuedeCrearEInscribir) return;
 
         _enviando = true;
         _errorMensaje = null;
 
+        string edicionDestino = EdicionFormateada;
+
         try
         {
+            // 1. Verificar contra las temporadas disponibles que la edición no exista todavía
+            var tempLib = await Api.GetTemporadasDisponiblesAsync("libertadores");
+            var tempSud = await Api.GetTemporadasDisponiblesAsync("sudamericana");
+
+            if (tempLib.Contains(edicionDestino, StringComparer.OrdinalIgnoreCase) ||
+                tempSud.Contains(edicionDestino, StringComparer.OrdinalIgnoreCase))
+            {
+                _edicionesExistentes.Add(edicionDestino);
+                _errorMensaje = $"La edición {edicionDestino} ya existe registrada en el sistema. Elige otro año o edición.";
+                return;
+            }
+
+            // 2. Crear la nueva edición/temporada en el backend
+            string edicionCreada = await Api.CrearNuevaTemporadaAsync(edicion: edicionDestino);
+
+            // 3. Armar listas de cupos
             var directosLib = TodosLosSlots
                 .Where(s => s.Torneo == "libertadores" && s.EsFaseLiga)
                 .Select(s => new EquipoInscritoRequest(s.EquipoId, s.EtiquetaCampeon))
@@ -201,19 +273,12 @@ public partial class Inscripcion
                 .Select(s => new EquipoInscritoRequest(s.EquipoId, "NINGUNA"))
                 .ToList();
 
-            var estLib = await Api.GetEstadoTemporadaAsync("libertadores", AnioActual);
-            if (estLib is null || string.Equals(estLib.Estado, "SIN_EQUIPOS", StringComparison.OrdinalIgnoreCase))
-            {
-                await Api.InscribirEquiposAsync("libertadores", AnioActual, directosLib, previaLib);
-            }
+            // 4. Inscribir los equipos en ambos torneos para la edición recién creada
+            await Api.InscribirEquiposAsync("libertadores", edicionCreada, directosLib, previaLib);
+            await Api.InscribirEquiposAsync("sudamericana", edicionCreada, directosSud, previaSud);
 
-            var estSud = await Api.GetEstadoTemporadaAsync("sudamericana", AnioActual);
-            if (estSud is null || string.Equals(estSud.Estado, "SIN_EQUIPOS", StringComparison.OrdinalIgnoreCase))
-            {
-                await Api.InscribirEquiposAsync("sudamericana", AnioActual, directosSud, previaSud);
-            }
-
-            Nav.NavigateTo($"/{TorneoOrigen}?anio={AnioActual}");
+            // 5. Navegar limpio al inicio (la nueva edición queda activa)
+            Nav.NavigateTo($"/{TorneoOrigen}", forceLoad: true);
         }
         catch (Exception ex)
         {

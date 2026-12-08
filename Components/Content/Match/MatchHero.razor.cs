@@ -9,10 +9,10 @@ namespace CONMEBOL_Web.Components.Content.Match;
 public partial class MatchHero
 {
     [Inject] private NavigationManager Nav { get; set; } = default!;
-    [Parameter] public int AnioActual { get; set; } = 2026;
 
     private string ObtenerUrlEquipo(string equipoId)
-        => $"/{TorneoNormalizado}/equipo/{equipoId}?anio={AnioActual}";
+        => $"/{TorneoNormalizado}/equipo/{equipoId}";
+
     [Parameter] public bool MostrarTabPosiciones { get; set; }
     [Parameter] public string? TextoTabOtroPartido { get; set; }
     [Parameter] public string TabActivo { get; set; } = "posiciones";
@@ -265,6 +265,6 @@ public partial class MatchHero
         }
         catch { }
 
-        Nav.NavigateTo($"/{TorneoNormalizado}/partidos?anio={AnioActual}");
+        Nav.NavigateTo($"/{TorneoNormalizado}/partidos");
     }
 }

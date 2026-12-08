@@ -12,36 +12,6 @@
     align-items: center;
 }
 
-.btn-sortear {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.55rem;
-    padding: 0.72rem 1.65rem;
-    border-radius: 9px;
-    border: 1.5px solid var(--accent-primary);
-    color: var(--accent-secondary);
-    background-color: var(--accent-primary);
-    font-family: var(--font-ui);
-    font-size: 0.9rem;
-    font-weight: 600;
-    letter-spacing: 0.1px;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-
-    .btn-sortear:hover:not(:disabled) {
-        background-color: var(--accent-secondary);
-        color: var(--accent-primary);
-        border: 1.5px solid var(--accent-secondary);
-    }
-
-    .btn-sortear:disabled {
-        opacity: 0.55;
-        cursor: not-allowed;
-    }
-
 .sorteos-content {
     width: 100%;
     background-color: #EFF1F6;

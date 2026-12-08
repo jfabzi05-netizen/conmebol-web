@@ -10,10 +10,9 @@ public partial class Equipos
     [Inject] private NavigationManager Nav { get; set; } = default!;
 
     [Parameter] public string Torneo { get; set; } = "libertadores";
-    [CascadingParameter(Name = "AnioSeleccionado")] public int AnioCascada { get; set; } = 2026;
-    [SupplyParameterFromQuery(Name = "anio")] public int? AnioQuery { get; set; }
+    [CascadingParameter(Name = "EdicionActiva")] public string EdicionCascada { get; set; } = "2026-I";
 
-    private int AnioActual => AnioQuery ?? (AnioCascada > 0 ? AnioCascada : 2026);
+    private string EdicionActual => !string.IsNullOrWhiteSpace(EdicionCascada) ? EdicionCascada : "2026-I";
     private string TorneoNormalizado => string.IsNullOrWhiteSpace(Torneo) ? "libertadores" : Torneo.ToLowerInvariant();
     private string NombreTorneo => TorneoNormalizado == "sudamericana" ? "CONMEBOL Sudamericana" : "CONMEBOL Libertadores";
 
@@ -24,11 +23,11 @@ public partial class Equipos
     private bool _cargando = true;
 
     private string? _ultimoTorneoCargado;
-    private int _ultimoAnioCargado;
+    private string? _ultimaEdicionCargada;
 
     protected override async Task OnParametersSetAsync()
     {
-        if (_ultimoTorneoCargado == TorneoNormalizado && _ultimoAnioCargado == AnioActual && !_cargando)
+        if (_ultimoTorneoCargado == TorneoNormalizado && _ultimaEdicionCargada == EdicionActual && !_cargando)
             return;
 
         await CargarEquiposAsync();
@@ -40,8 +39,8 @@ public partial class Equipos
 
         try
         {
-            var sorteosTask = Api.GetVistaSorteosAsync(TorneoNormalizado, AnioActual);
-            var partidosTask = Api.GetVistaPartidosAsync(TorneoNormalizado, AnioActual);
+            var sorteosTask = Api.GetVistaSorteosAsync(TorneoNormalizado, EdicionActual);
+            var partidosTask = Api.GetVistaPartidosAsync(TorneoNormalizado, EdicionActual);
 
             await Task.WhenAll(sorteosTask, partidosTask);
 
@@ -54,7 +53,7 @@ public partial class Equipos
             _grupos = AgruparPorUltimaFase(inscritos, partidos);
 
             _ultimoTorneoCargado = TorneoNormalizado;
-            _ultimoAnioCargado = AnioActual;
+            _ultimaEdicionCargada = EdicionActual;
         }
         finally
         {

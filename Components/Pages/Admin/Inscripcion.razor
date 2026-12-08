@@ -1,10 +1,11 @@
-﻿@page "/inscripcion"
+﻿@page "/{Torneo}/inscripcion"
+@page "/inscripcion"
 @layout CONMEBOL_Web.Components.Layout.AdminLayout
 @rendermode InteractiveServer
 @inject TorneoApiService Api
 @inject NavigationManager Nav
 
-<PageTitle>Inscripción Temporada @AnioActual | CONMEBOL</PageTitle>
+<PageTitle>Nueva Edición @(EdicionFormateada) | CONMEBOL</PageTitle>
 
 <div class="inscripcion-page">
 
@@ -12,7 +13,8 @@
         <div class="inscripcion-hero-inner">
             <div class="inscripcion-top-bar">
                 <div>
-                    <h1 class="inscripcion-title">Cupos CONMEBOL</h1>
+                    <span class="hero-kicker">ADMINISTRACIÓN DE TEMPORADA</span>
+                    <h1 class="inscripcion-title">Cupos CONMEBOL · @EdicionFormateada</h1>
                 </div>
             </div>
         </div>
@@ -31,42 +33,86 @@
             @if (_cargando)
             {
                 <div class="state-card">
-                    <p>Cargando catálogo de clubes disponibles para @AnioActual...</p>
-                </div>
-            }
-            else if (_yaInscritos)
-            {
-                <div class="state-card">
-                    <h3>Temporada @AnioActual ya inscrita</h3>
-                    <p>Los cupos de CONMEBOL Libertadores y CONMEBOL Sudamericana ya fueron registrados.</p>
-                    <button type="button"
-                            class="btn-confirmar"
-                            @onclick="@(() => Nav.NavigateTo($"/{TorneoOrigen}?anio={AnioActual}"))">
-                        Ir al Home @AnioActual
-                    </button>
+                    <p>Cargando catálogo de clubes disponibles...</p>
                 </div>
             }
             else
             {
+                <section class="edicion-config-card">
+                    <div class="edicion-config-header">
+                        <div>
+                            <h2 class="config-title">Datos de la Edición</h2>
+                            <p class="config-subtitle">Define el año y el identificador romano de la edición a crear e inscribir.</p>
+                        </div>
+
+                        <div class="edicion-preview-badge" title="Identificador resultante">
+                            <span class="preview-label">ID Edición:</span>
+                            <strong class="preview-value">@EdicionFormateada</strong>
+                        </div>
+                    </div>
+
+                    <div class="edicion-fields-grid">
+                        <div class="field-group">
+                            <label for="input-anio" class="field-label">Año</label>
+                            <input id="input-anio"
+                                   type="number"
+                                   min="2000"
+                                   max="2100"
+                                   class="field-input"
+                                   placeholder="Ej: 2028"
+                                   disabled="@_enviando"
+                                   @bind="_anioInput"
+                                   @bind:event="oninput" />
+                        </div>
+
+                        <div class="field-group">
+                            <label for="input-romano" class="field-label">Edición (Romano)</label>
+                            <input id="input-romano"
+                                   type="text"
+                                   maxlength="8"
+                                   class="field-input uppercase-input"
+                                   placeholder="Ej: IV"
+                                   disabled="@_enviando"
+                                   @bind="_romanoInput"
+                                   @bind:event="oninput" />
+                        </div>
+                    </div>
+
+                    @if (!EdicionFormatoValido)
+                    {
+                        <p class="field-validation-msg">
+                            Ingresa un año válido (4 dígitos) y una edición en números romanos (ej: I, II, III, IV).
+                        </p>
+                    }
+                    else if (EdicionYaExiste)
+                    {
+                        <p class="field-validation-msg">
+                            La edición <strong>@EdicionFormateada</strong> ya existe en el sistema. Ingresa un año o número de edición distinto.
+                        </p>
+                    }
+                </section>
+
                 <div class="inscripcion-toolbar">
                     <div class="toolbar-info">
                         Total asignados: <strong>@TotalAsignados / 77</strong> clubes
+                        <span class="toolbar-breakdown">
+                            (LIB: @TotalFgLib FG + @TotalFpLib FP · SUD: @TotalFgSud FG + @TotalFpSud FP)
+                        </span>
                     </div>
 
                     <div class="toolbar-actions">
-                        <button type="button"
-                                class="btn-secondary"
-                                disabled="@_enviando"
-                                @onclick="LimpiarTodo">
+                        <ActionButton Variant="ghost"
+                                      Disabled="@_enviando"
+                                      OnClick="LimpiarTodo">
                             Limpiar todo
-                        </button>
+                        </ActionButton>
 
-                        <button type="button"
-                                class="btn-confirmar"
-                                disabled="@(!FormularioCompleto || _enviando)"
-                                @onclick="ConfirmarInscripcionAmbosAsync">
-                            @(_enviando ? "Asignando cupos..." : "Asignar")
-                        </button>
+                        <ActionButton Variant="primary"
+                                      Disabled="@(!PuedeCrearEInscribir)"
+                                      Loading="@_enviando"
+                                      OnClick="ConfirmarInscripcionAmbosAsync">
+                            @(_enviando ? $"Creando {EdicionFormateada}..." : $"Crear e inscribir {EdicionFormateada}")
+                        </ActionButton>
                     </div>
                 </div>
 
@@ -76,7 +122,6 @@
                         <article class="system-card bolillero-card">
                             <div class="card-header">
                                 <h3 class="card-title">@bloque.Titulo</h3>
-
                             </div>
 
                             <ul class="clubes-list">
@@ -100,6 +145,7 @@
                                         <div class="slot-select-wrap">
                                             <select @key="@($"{slot.GetHashCode()}_{slot.EquipoId}")"
                                                     class="slot-select"
+                                                    disabled="@_enviando"
                                                     value="@slot.EquipoId"
                                                     @onchange="@(e => OnSeleccionarEquipo(slot, e.Value?.ToString()))">
                                                 <option value="">Seleccionar club...</option>

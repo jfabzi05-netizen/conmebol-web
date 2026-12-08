@@ -1,21 +1,20 @@
 ﻿@page "/{Torneo}/clasificacion"
 @rendermode InteractiveServer
 
-<PageTitle>Clasificación | @NombreTorneo @AnioActual</PageTitle>
+<PageTitle>Clasificación | @NombreTorneo @EdicionActual</PageTitle>
 
 <div class="clasificacion-page">
     <ClasificacionNavbar @bind-EsLiga="_esVistaLiga" />
 
     <main class="clasificacion-content">
-        <div class="clasificacion-container">
+        <div class="clasificacion-container @(_esVistaLiga ? "" : "bracket-mode")">
             @if (_esVistaLiga)
             {
                 <ClasificacionLiga Tabla="_vistaLiga?.TablaPosiciones ?? []"
                                    PartidosLiga="PartidosLigaFinalizados"
                                    Cargando="_cargando"
                                    FaseLigaDisponible="FaseLigaDisponible"
-                                   Torneo="@TorneoNormalizado"
-                                   Anio="@AnioActual" />
+                                   Torneo="@TorneoNormalizado" />
             }
             else
             {

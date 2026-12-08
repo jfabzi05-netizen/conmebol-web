@@ -2,7 +2,7 @@
 @rendermode InteractiveServer
 @using CONMEBOL_Web.Components.Content.Match
 
-<PageTitle>@TituloPagina | @NombreTorneo @AnioActual</PageTitle>
+<PageTitle>@TituloPagina | @NombreTorneo @EdicionActual</PageTitle>
 
 <div class="detalle-page">
 
@@ -13,8 +13,7 @@
                TextoTabOtroPartido="@TextoTabOtroPartido"
                @bind-TabActivo="_tabActivo"
                OnGuardarResultado="GuardarResultadoAsync"
-               OnActualizarPartido="ActualizarPartidoAsync" 
-               AnioActual="@AnioActual"/>
+               OnActualizarPartido="ActualizarPartidoAsync" />
 
     <main class="detalle-content">
         <div class="detalle-container">
@@ -32,7 +31,7 @@
             {
                 <div class="state-card">
                     <h3>Partido no encontrado</h3>
-                    <p>No se encontró el encuentro solicitado para esta temporada.</p>
+                    <p>No se encontró el encuentro solicitado para esta edición.</p>
                 </div>
             }
             else
@@ -42,13 +41,13 @@
                     {
                         <TablaPosicionesContexto Tabla="_tablaPosiciones"
                                                  PartidosLiga="_partidosLiga"
-                                                 Partido="_partido" />
+                                                 Partido="_partido"
+                                                 Torneo="@TorneoNormalizado" />
                     }
                     else if (_tabActivo == "otro" && _otroPartidoSerie is not null)
                     {
                         <FixtureContexto Partidos="@(new[] { _otroPartidoSerie })"
-                                              TorneoSlug="@TorneoNormalizado"
-                                              Anio="AnioActual" />
+                                         TorneoSlug="@TorneoNormalizado" />
                     }
                 </div>
             }

@@ -12,9 +12,9 @@
         <div class="nav-links">
             @foreach (var item in _enlaces)
             {
-                <NavLink href="@($"/{Torneo.Slug}/{item.Ruta}")" class="nav-item">
+                <NavPillButton Href="@($"/{Torneo.Slug}/{item.Ruta}")" Variant="solid">
                     @item.Texto
-                </NavLink>
+                </NavPillButton>
             }
 
             <AudioToggleButton TorneoSlug="@Torneo.Slug" />

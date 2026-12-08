@@ -7,13 +7,15 @@ namespace CONMEBOL_Web.Components.Content.Home;
 public partial class PartidosCarrusel
 {
     [Parameter] public TorneoConfig? TorneoActual { get; set; }
-    [Parameter] public int? AnioActual { get; set; }
+    [Parameter] public string? EdicionActual { get; set; }
 
     [CascadingParameter] public TorneoConfig? Torneo { get; set; }
-    [CascadingParameter(Name = "AnioSeleccionado")] public int Anio { get; set; } = 2026;
+    [CascadingParameter(Name = "EdicionActiva")] public string EdicionCascada { get; set; } = "2026-I";
 
     private TorneoConfig TorneoEfectivo => TorneoActual ?? Torneo ?? TorneoConfig.ObtenerPorSlug("libertadores");
-    private int AnioEfectivo => AnioActual ?? Anio;
+    private string EdicionEfectiva => !string.IsNullOrWhiteSpace(EdicionActual)
+        ? EdicionActual
+        : (!string.IsNullOrWhiteSpace(EdicionCascada) ? EdicionCascada : "2026-I");
 
     private ElementReference _trackRef;
     private List<PartidoResumenDto> partidos = [];
@@ -21,18 +23,19 @@ public partial class PartidosCarrusel
     private bool cargando = true;
     private bool _enfocarPendiente = false;
     private string? _ultimoTorneo;
-    private int _ultimoAnio;
+    private string? _ultimaEdicion;
 
     protected override async Task OnParametersSetAsync()
     {
-        if (_ultimoTorneo == TorneoEfectivo.Slug && _ultimoAnio == AnioEfectivo)
+        if (_ultimoTorneo == TorneoEfectivo.Slug &&
+            string.Equals(_ultimaEdicion, EdicionEfectiva, StringComparison.OrdinalIgnoreCase))
             return;
 
         _ultimoTorneo = TorneoEfectivo.Slug;
-        _ultimoAnio = AnioEfectivo;
+        _ultimaEdicion = EdicionEfectiva;
         cargando = true;
 
-        var vista = await ApiService.GetVistaCarruselAsync(TorneoEfectivo.Slug, AnioEfectivo);
+        var vista = await ApiService.GetVistaCarruselAsync(TorneoEfectivo.Slug, EdicionEfectiva);
         partidos = vista?.Partidos ?? [];
         indiceFoco = vista?.IndiceFoco ?? 0;
         cargando = false;

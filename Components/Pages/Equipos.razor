@@ -1,7 +1,7 @@
 ﻿@page "/{Torneo}/equipos"
 @rendermode InteractiveServer
 
-<PageTitle>Equipos | @NombreTorneo @AnioActual</PageTitle>
+<PageTitle>Equipos | @NombreTorneo @EdicionActual</PageTitle>
 
 <div class="equipos-page">
 
@@ -16,22 +16,7 @@
     <main class="equipos-content">
         <div class="equipos-container">
 
-            @if (_cargando)
-            {
-                <section class="equipos-section" aria-hidden="true">
-                    <div class="uefa-teams-grid uefa-teams-grid-skeleton">
-                        @for (int i = 0; i < 36; i++)
-                        {
-                            <div class="uefa-team-item">
-                                <div class="uefa-logo-box">
-                                    <span class="shield-placeholder"></span>
-                                </div>
-                            </div>
-                        }
-                    </div>
-                </section>
-            }
-            else if (_grupos.Count == 0)
+            @if (_cargando || _grupos.Count == 0)
             {
                 <section class="equipos-section" aria-hidden="true">
                     <div class="uefa-teams-grid uefa-teams-grid-skeleton">
@@ -57,7 +42,7 @@
                             @foreach (var club in grupo.Equipos)
                             {
                                 <a class="uefa-team-item"
-                                   href="@($"/{TorneoNormalizado}/equipo/{club.Id}?anio={AnioActual}")"
+                                   href="@($"/{TorneoNormalizado}/equipo/{club.Id}")"
                                    title="@club.Nombre (@club.Pais)">
                                     <div class="uefa-logo-box">
                                         <img src="@ObtenerEscudo(club.EscudoUrl, club.Id)"

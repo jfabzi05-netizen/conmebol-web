@@ -9,10 +9,9 @@ public partial class Clasificacion
     [Inject] private TorneoApiService Api { get; set; } = default!;
 
     [Parameter] public string Torneo { get; set; } = "libertadores";
-    [CascadingParameter(Name = "AnioSeleccionado")] public int AnioCascada { get; set; } = 2026;
-    [SupplyParameterFromQuery(Name = "anio")] public int? AnioQuery { get; set; }
+    [CascadingParameter(Name = "EdicionActiva")] public string EdicionCascada { get; set; } = "2026-I";
 
-    private int AnioActual => AnioQuery ?? (AnioCascada > 0 ? AnioCascada : 2026);
+    private string EdicionActual => !string.IsNullOrWhiteSpace(EdicionCascada) ? EdicionCascada : "2026-I";
     private string TorneoNormalizado => string.IsNullOrWhiteSpace(Torneo) ? "libertadores" : Torneo.ToLowerInvariant();
     private string NombreTorneo => TorneoNormalizado == "sudamericana" ? "CONMEBOL Sudamericana" : "CONMEBOL Libertadores";
 
@@ -22,7 +21,7 @@ public partial class Clasificacion
     private bool _cargando = true;
 
     private string? _ultimoTorneoCargado;
-    private int _ultimoAnioCargado;
+    private string? _ultimaEdicionCargada;
 
     private bool FaseLigaDisponible => _vistaLiga?.Disponible ?? _vistaFinal?.FaseLigaDisponible ?? false;
     private bool FaseFinalDisponible => _vistaFinal?.FaseFinalDisponible ?? false;
@@ -33,20 +32,20 @@ public partial class Clasificacion
 
     protected override async Task OnParametersSetAsync()
     {
-        if (_ultimoTorneoCargado == TorneoNormalizado && _ultimoAnioCargado == AnioActual && _vistaLiga is not null)
+        if (_ultimoTorneoCargado == TorneoNormalizado && _ultimaEdicionCargada == EdicionActual && _vistaLiga is not null)
             return;
 
         _cargando = true;
         try
         {
-            var ligaTask = Api.GetVistaFaseLigaAsync(TorneoNormalizado, AnioActual);
-            var finalTask = Api.GetVistaFaseFinalAsync(TorneoNormalizado, AnioActual);
+            var ligaTask = Api.GetVistaFaseLigaAsync(TorneoNormalizado, EdicionActual);
+            var finalTask = Api.GetVistaFaseFinalAsync(TorneoNormalizado, EdicionActual);
             await Task.WhenAll(ligaTask, finalTask);
 
             _vistaLiga = await ligaTask;
             _vistaFinal = await finalTask;
             _ultimoTorneoCargado = TorneoNormalizado;
-            _ultimoAnioCargado = AnioActual;
+            _ultimaEdicionCargada = EdicionActual;
         }
         finally
         {

@@ -212,23 +212,21 @@
 
             @if (MostrarTabPosiciones || !string.IsNullOrWhiteSpace(TextoTabOtroPartido))
             {
-                <nav class="hero-subnav" aria-label="Secciones del partido">
+                <nav class="hero-subnav" role="tablist" aria-label="Secciones del partido">
                     @if (MostrarTabPosiciones)
                     {
-                        <button type="button"
-                                class="subnav-link @(TabActivo == "posiciones" ? "active" : "")"
-                                @onclick='() => SeleccionarTabAsync("posiciones")'>
+                        <SubnavTabButton Active="@(TabActivo == "posiciones")"
+                                         OnClick='() => SeleccionarTabAsync("posiciones")'>
                             Posiciones
-                        </button>
+                        </SubnavTabButton>
                     }
 
                     @if (!string.IsNullOrWhiteSpace(TextoTabOtroPartido))
                     {
-                        <button type="button"
-                                class="subnav-link @(TabActivo == "otro" ? "active" : "")"
-                                @onclick='() => SeleccionarTabAsync("otro")'>
+                        <SubnavTabButton Active="@(TabActivo == "otro")"
+                                         OnClick='() => SeleccionarTabAsync("otro")'>
                             @TextoTabOtroPartido
-                        </button>
+                        </SubnavTabButton>
                     }
                 </nav>
             }

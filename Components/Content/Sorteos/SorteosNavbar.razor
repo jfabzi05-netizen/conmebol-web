@@ -9,25 +9,25 @@
         <div class="rondas-strip" role="tablist" aria-label="Seleccionar sorteo">
             @foreach (var ronda in RondasDisponibles)
             {
-                <button type="button"
-                        class="ronda-pill @(RondaSeleccionada == ronda.Codigo ? "active" : "")"
-                        @onclick="() => SeleccionarRonda(ronda.Codigo)">
+                <NavPillButton Variant="dark"
+                               Role="tab"
+                               Active="@(RondaSeleccionada == ronda.Codigo)"
+                               AriaSelected="@(RondaSeleccionada == ronda.Codigo)"
+                               OnClick="() => SeleccionarRonda(ronda.Codigo)">
                     @ronda.Etiqueta
-                </button>
+                </NavPillButton>
             }
         </div>
 
-        <nav class="hero-subnav" aria-label="Vista del sorteo">
-            <button type="button"
-                    class="subnav-link @(TabActiva == TabSorteo.Bolilleros ? "active" : "")"
-                    @onclick="() => CambiarTab(TabSorteo.Bolilleros)">
+        <nav class="hero-subnav" role="tablist" aria-label="Vista del sorteo">
+            <SubnavTabButton Active="@(TabActiva == TabSorteo.Bolilleros)"
+                             OnClick="() => CambiarTab(TabSorteo.Bolilleros)">
                 Bolilleros
-            </button>
-            <button type="button"
-                    class="subnav-link @(TabActiva == TabSorteo.Resultados ? "active" : "")"
-                    @onclick="() => CambiarTab(TabSorteo.Resultados)">
+            </SubnavTabButton>
+            <SubnavTabButton Active="@(TabActiva == TabSorteo.Resultados)"
+                             OnClick="() => CambiarTab(TabSorteo.Resultados)">
                 Resultados
-            </button>
+            </SubnavTabButton>
         </nav>
     </div>
 </section>

@@ -24,9 +24,6 @@ public partial class TablaPosicionesContexto
     [Parameter] public string AlturaMaxima { get; set; } = "430px";
 
     [Parameter] public string? Torneo { get; set; }
-    [Parameter] public int? Anio { get; set; }
-
-    [CascadingParameter(Name = "AnioSeleccionado")] public int AnioCascada { get; set; }
 
     private ElementReference _scrollWrapperRef;
     private string _ultimaClaveContexto = "";
@@ -99,23 +96,7 @@ public partial class TablaPosicionesContexto
             ? Torneo.Trim().ToLowerInvariant()
             : (segmentos.Length > 0 ? segmentos[0].ToLowerInvariant() : "libertadores");
 
-        int anioDestino = Anio ?? (AnioCascada > 0 ? AnioCascada : ObtenerAnioDeUri());
-        Nav.NavigateTo($"/{torneoSlug}/equipo/{equipoId}?anio={anioDestino}");
-    }
-
-    private int ObtenerAnioDeUri()
-    {
-        var query = Nav.ToAbsoluteUri(Nav.Uri).Query;
-        if (!string.IsNullOrWhiteSpace(query))
-        {
-            foreach (var par in query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
-            {
-                var kv = par.Split('=', 2);
-                if (kv.Length == 2 && string.Equals(kv[0], "anio", StringComparison.OrdinalIgnoreCase) && int.TryParse(kv[1], out int a))
-                    return a;
-            }
-        }
-        return 2026;
+        Nav.NavigateTo($"/{torneoSlug}/equipo/{equipoId}");
     }
 
     private bool EsEquipoResaltado(FilaClasificacion fila)

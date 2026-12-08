@@ -2,13 +2,12 @@
 @rendermode InteractiveServer
 @using CONMEBOL_Web.Components.Content.Team
 
-<PageTitle>@TituloPagina | @NombreTorneo @AnioActual</PageTitle>
+<PageTitle>@TituloPagina | @NombreTorneo @EdicionActual</PageTitle>
 
 <div class="team-page">
 
     <TeamHero Equipo="_equipo"
               TorneoNormalizado="@TorneoNormalizado"
-              AnioActual="@AnioActual"
               MostrarTabPosiciones="MostrarPosiciones"
               MostrarTabResultados="MostrarResultados"
               MostrarTabProximos="MostrarProximos"
@@ -38,22 +37,19 @@
                 <TablaPosicionesContexto Tabla="_tablaPosiciones"
                                          PartidosLiga="_partidosLiga"
                                          Partido="_partidoReferencia"
-                                         Torneo="@TorneoNormalizado"
-                                         Anio="@AnioActual" />
+                                         Torneo="@TorneoNormalizado" />
             }
             else if (_tabActivo == "resultados" && MostrarResultados)
             {
                 <FixtureContexto Partidos="_resultados"
-                                      OrdenDescendente="true"
-                                      TorneoSlug="@TorneoNormalizado"
-                                      Anio="AnioActual" />
+                                 OrdenDescendente="true"
+                                 TorneoSlug="@TorneoNormalizado" />
             }
             else if (_tabActivo == "proximos" && MostrarProximos)
             {
                 <FixtureContexto Partidos="_proximos"
-                                      OrdenDescendente="false"
-                                      TorneoSlug="@TorneoNormalizado"
-                                      Anio="AnioActual" />
+                                 OrdenDescendente="false"
+                                 TorneoSlug="@TorneoNormalizado" />
             }
             else
             {

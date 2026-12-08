@@ -12,8 +12,6 @@ public partial class ClasificacionLiga
     [Parameter] public bool Cargando { get; set; }
     [Parameter] public bool FaseLigaDisponible { get; set; }
     [Parameter] public string? Torneo { get; set; }
-    [CascadingParameter(Name = "AnioSeleccionado")] public int AnioCascada { get; set; }
-    [Parameter] public int? Anio { get; set; }
 
     private bool _esModoCompleto = true;
     private Dictionary<string, List<char>> _rachasPorEquipo = new(StringComparer.OrdinalIgnoreCase);
@@ -102,23 +100,7 @@ public partial class ClasificacionLiga
             ? Torneo.Trim().ToLowerInvariant()
             : (segmentos.Length > 0 ? segmentos[0].ToLowerInvariant() : "libertadores");
 
-        int anioDestino = Anio ?? (AnioCascada > 0 ? AnioCascada : ObtenerAnioDeUri());
-        Nav.NavigateTo($"/{torneoSlug}/equipo/{equipoId}?anio={anioDestino}");
-    }
-
-    private int ObtenerAnioDeUri()
-    {
-        var query = Nav.ToAbsoluteUri(Nav.Uri).Query;
-        if (!string.IsNullOrWhiteSpace(query))
-        {
-            foreach (var par in query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
-            {
-                var kv = par.Split('=', 2);
-                if (kv.Length == 2 && string.Equals(kv[0], "anio", StringComparison.OrdinalIgnoreCase) && int.TryParse(kv[1], out int a))
-                    return a;
-            }
-        }
-        return 2026;
+        Nav.NavigateTo($"/{torneoSlug}/equipo/{equipoId}");
     }
 
     private void AgregarARacha(string equipoId, char resultado)

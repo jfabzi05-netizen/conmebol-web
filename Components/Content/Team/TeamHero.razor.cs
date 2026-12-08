@@ -10,7 +10,6 @@ public partial class TeamHero
 
     [Parameter] public EquipoResumenDto? Equipo { get; set; }
     [Parameter] public string TorneoNormalizado { get; set; } = "libertadores";
-    [Parameter] public int AnioActual { get; set; } = 2026;
     [Parameter] public bool MostrarTabPosiciones { get; set; }
     [Parameter] public bool MostrarTabResultados { get; set; }
     [Parameter] public bool MostrarTabProximos { get; set; }
@@ -37,7 +36,7 @@ public partial class TeamHero
         }
         catch { }
 
-        Nav.NavigateTo($"/{TorneoNormalizado}/equipos?anio={AnioActual}");
+        Nav.NavigateTo($"/{TorneoNormalizado}/equipos");
     }
 
     private static string ObtenerEscudo(string? escudoUrl, string? id)

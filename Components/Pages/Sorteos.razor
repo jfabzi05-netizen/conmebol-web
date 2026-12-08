@@ -4,7 +4,7 @@
 @inject NavigationManager Nav
 @inject IJSRuntime JS
 
-<PageTitle>Sorteos | @NombreTorneo @AnioActual</PageTitle>
+<PageTitle>Sorteos | @NombreTorneo @EdicionActual</PageTitle>
 
 <div class="sorteos-page">
     <SorteosNavbar RondasDisponibles="RondasDisponibles"
@@ -34,38 +34,34 @@
                     <div class="bottom-sorteo-actions">
                         @if (EstadoActualNormalizado == "SIN_EQUIPOS")
                         {
-                            <button type="button"
-                                    class="btn-sortear"
-                                    @onclick="@(() => Nav.NavigateTo($"/{TorneoNormalizado}/inscripcion?anio={AnioActual}"))">
-                                <span>Ir a Inscripción</span>
-                            </button>
+                            <ActionButton Variant="primary"
+                                          OnClick="@(() => Nav.NavigateTo($"/{TorneoNormalizado}/inscripcion"))">
+                                Ir a Inscripción
+                            </ActionButton>
                         }
                         else if (_rondaSeleccionada == "FASE_PREVIA")
                         {
-                            <button type="button"
-                                    class="btn-sortear"
-                                    disabled="@_ejecutandoSorteo"
-                                    @onclick="EjecutarSorteoPreviaAsync">
-                                <span>@(_ejecutandoSorteo ? "Sorteando..." : "Sortear")</span>
-                            </button>
+                            <ActionButton Variant="primary"
+                                          Loading="@_ejecutandoSorteo"
+                                          OnClick="EjecutarSorteoPreviaAsync">
+                                @(_ejecutandoSorteo ? "Sorteando..." : "Sortear")
+                            </ActionButton>
                         }
                         else if (_rondaSeleccionada == "FASE_LIGA")
                         {
-                            <button type="button"
-                                    class="btn-sortear"
-                                    disabled="@_ejecutandoSorteo"
-                                    @onclick="EjecutarSorteoLigaAsync">
-                                <span>@(_ejecutandoSorteo ? "Sorteando..." : "Sortear")</span>
-                            </button>
+                            <ActionButton Variant="primary"
+                                          Loading="@_ejecutandoSorteo"
+                                          OnClick="EjecutarSorteoLigaAsync">
+                                @(_ejecutandoSorteo ? "Sorteando..." : "Sortear")
+                            </ActionButton>
                         }
                         else if (_rondaSeleccionada == "FASE_FINAL")
                         {
-                            <button type="button"
-                                    class="btn-sortear"
-                                    disabled="@_ejecutandoSorteo"
-                                    @onclick="EjecutarSorteoEliminatoriaAsync">
-                                <span>@(_ejecutandoSorteo ? "Sorteando..." : "Sortear")</span>
-                            </button>
+                            <ActionButton Variant="primary"
+                                          Loading="@_ejecutandoSorteo"
+                                          OnClick="EjecutarSorteoEliminatoriaAsync">
+                                @(_ejecutandoSorteo ? "Sorteando..." : "Sortear")
+                            </ActionButton>
                         }
                     </div>
                 }
