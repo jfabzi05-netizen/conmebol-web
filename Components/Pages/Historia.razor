@@ -46,14 +46,21 @@
                                VistaFinal="@_detalleEdicion?.FaseFinal"
                                Cargando="_cargandoDetalle" />
     }
-    else
+    else if (_tabActivo == "SORTEOS")
     {
-        <div style="max-width: 1360px; width: 100%; margin: 1.5rem auto; padding: 0 1.5rem;">
-            <HistoriaEdicionDetalle Torneo="TorneoActual"
-                                    EdicionInfo="@EdicionActualInfo"
-                                    Detalle="_detalleEdicion"
-                                    Cargando="_cargandoDetalle" />
-        </div>
+        <HistoriaSorteos TorneoSlug="@TorneoActual.Slug"
+                         Edicion="@_edicionSeleccionada"
+                         VistaSorteos="@_detalleEdicion?.Sorteos"
+                         VistaLiga="@_detalleEdicion?.FaseLiga"
+                         Cargando="_cargandoDetalle" />
+    }
+    else if (_tabActivo == "EQUIPOS")
+    {
+        <HistoriaEquipos TorneoSlug="@TorneoActual.Slug"
+                         Edicion="@_edicionSeleccionada"
+                         VistaSorteos="@_detalleEdicion?.Sorteos"
+                         VistaPartidos="@_detalleEdicion?.Partidos"
+                         Cargando="_cargandoDetalle" />
     }
 }
 <BannerSponsor />
