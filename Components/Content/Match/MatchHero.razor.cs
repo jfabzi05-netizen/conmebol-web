@@ -10,9 +10,6 @@ public partial class MatchHero
 {
     [Inject] private NavigationManager Nav { get; set; } = default!;
 
-    private string ObtenerUrlEquipo(string equipoId)
-        => $"/{TorneoNormalizado}/equipo/{equipoId}";
-
     [Parameter] public bool MostrarTabPosiciones { get; set; }
     [Parameter] public string? TextoTabOtroPartido { get; set; }
     [Parameter] public string TabActivo { get; set; } = "posiciones";
@@ -22,8 +19,14 @@ public partial class MatchHero
     [Parameter] public bool Guardando { get; set; }
     [Parameter] public EventCallback<ResultadoRequest> OnGuardarResultado { get; set; }
     [Parameter] public EventCallback<ActualizarPartidoRequest> OnActualizarPartido { get; set; }
-    [Parameter] public string TorneoNormalizado { get; set; } = "libertadores";
 
+    [Parameter] public string TorneoNormalizado { get; set; } = "libertadores";
+    [Parameter] public string? EdicionHistoria { get; set; }
+
+    private string ObtenerUrlEquipo(string equipoId) =>
+        !string.IsNullOrWhiteSpace(EdicionHistoria)
+            ? $"/{TorneoNormalizado}/historia/{Uri.EscapeDataString(EdicionHistoria)}/equipo/{equipoId}"
+            : $"/{TorneoNormalizado}/equipo/{equipoId}";
     private string NombreLocal => Partido?.Local?.Nombre ?? "Por definir";
     private string NombreVisitante => Partido?.Visitante?.Nombre ?? "Por definir";
 
@@ -265,6 +268,13 @@ public partial class MatchHero
         }
         catch { }
 
+        if (!string.IsNullOrWhiteSpace(EdicionHistoria))
+        {
+            Nav.NavigateTo($"/{TorneoNormalizado}/historia/{Uri.EscapeDataString(EdicionHistoria)}");
+            return;
+        }
+
+        Nav.NavigateTo($"/{TorneoNormalizado}/partidos");
         Nav.NavigateTo($"/{TorneoNormalizado}/partidos");
     }
 }

@@ -21,9 +21,10 @@ public partial class TablaPosicionesContexto
     [Parameter] public string? Equipo2Nombre { get; set; }
 
     /// <summary>Altura visible de la ventana con scroll vertical (por defecto ~6-7 filas).</summary>
-    [Parameter] public string AlturaMaxima { get; set; } = "430px";
+    [Parameter] public string AlturaMaxima { get; set; } = "800px";
 
     [Parameter] public string? Torneo { get; set; }
+    [Parameter] public string? EdicionHistoria { get; set; }
 
     private ElementReference _scrollWrapperRef;
     private string _ultimaClaveContexto = "";
@@ -95,6 +96,12 @@ public partial class TablaPosicionesContexto
         var torneoSlug = !string.IsNullOrWhiteSpace(Torneo)
             ? Torneo.Trim().ToLowerInvariant()
             : (segmentos.Length > 0 ? segmentos[0].ToLowerInvariant() : "libertadores");
+
+        if (!string.IsNullOrWhiteSpace(EdicionHistoria))
+        {
+            Nav.NavigateTo($"/{torneoSlug}/historia/{Uri.EscapeDataString(EdicionHistoria)}/equipo/{equipoId}");
+            return;
+        }
 
         Nav.NavigateTo($"/{torneoSlug}/equipo/{equipoId}");
     }

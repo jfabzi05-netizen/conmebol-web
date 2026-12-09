@@ -51,19 +51,22 @@
                 <TablaPosicionesContexto Tabla="_tablaPosiciones"
                                          PartidosLiga="_partidosLiga"
                                          Partido="_partidoReferencia"
-                                         Torneo="@TorneoNormalizado" />
+                                         Torneo="@TorneoNormalizado"
+                                         EdicionHistoria="@(EsModoHistoria ? EdicionActual : null)" />
             }
             else if (_tabActivo == "resultados" && MostrarResultados)
             {
                 <FixtureContexto Partidos="_resultados"
                                  OrdenDescendente="true"
-                                 TorneoSlug="@TorneoNormalizado" />
+                                 TorneoSlug="@TorneoNormalizado"
+                                 EdicionHistoria="@(EsModoHistoria ? EdicionActual : null)" />
             }
             else if (_tabActivo == "proximos" && MostrarProximos)
             {
                 <FixtureContexto Partidos="_proximos"
                                  OrdenDescendente="false"
-                                 TorneoSlug="@TorneoNormalizado" />
+                                 TorneoSlug="@TorneoNormalizado"
+                                 EdicionHistoria="@(EsModoHistoria ? EdicionActual : null)" />
             }
             else
             {
