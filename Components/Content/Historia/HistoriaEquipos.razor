@@ -46,7 +46,7 @@
                             @foreach (var club in grupo.Equipos)
                             {
                                 <a class="uefa-team-item"
-                                   href="@($"/{TorneoSlug}/equipo/{club.Id}")"
+                                   href="@($"/{TorneoSlug}/historia/{Uri.EscapeDataString(Edicion)}/equipo/{club.Id}")"
                                    title="@club.Nombre (@club.Pais)">
                                     <div class="uefa-logo-box">
                                         <img src="@ObtenerEscudo(club.EscudoUrl, club.Id)"
