@@ -71,7 +71,7 @@
     [Parameter, EditorRequired] public TorneoConfig Torneo { get; set; } = default!;
     [Parameter] public HistorialEdicionDto? EdicionInfo { get; set; }
     [Parameter] public string Edicion { get; set; } = string.Empty;
-    [Parameter] public string TabActivo { get; set; } = "RESUMEN";
+    [Parameter] public string TabActivo { get; set; } = "PARTIDOS";
     [Parameter] public EventCallback<string> OnTabChanged { get; set; }
 
     private string EdicionActual => !string.IsNullOrWhiteSpace(EdicionInfo?.Edicion)
