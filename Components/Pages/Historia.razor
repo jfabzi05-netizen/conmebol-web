@@ -8,9 +8,8 @@
 <HistoriaCarrusel Ediciones="_ediciones"
                   EdicionSeleccionada="@_edicionSeleccionada"
                   Cargando="_cargandoHistorial"
-                  Creando="_creandoTemporada"
                   OnSeleccionar="SeleccionarEdicionAsync"
-                  OnCrearNueva="CrearNuevaEdicionAsync" />
+                  OnCrearNueva="IrAInscripcion" />
 
 <!-- 2. HERO DE LA EDICIÓN SELECCIONADA -->
 @if (!string.IsNullOrWhiteSpace(_edicionSeleccionada))

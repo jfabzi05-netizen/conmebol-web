@@ -53,7 +53,6 @@
     padding: 0 1.5rem;
 }
 
-/* TARJETA SUPERIOR DE CONFIGURACIÓN DE EDICIÓN */
 .edicion-config-card {
     background-color: #FFFFFF;
     border: 1px solid #E5E7EB;
@@ -159,7 +158,6 @@
     color: #B91C1C;
 }
 
-/* BARRA DE PROGRESO Y ACCIONES */
 .inscripcion-toolbar {
     display: flex;
     justify-content: space-between;
@@ -189,7 +187,6 @@
     gap: 0.75rem;
 }
 
-/* GRILLA DE BOLILLEROS / CUPOS */
 .bolilleros-inscripcion-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));

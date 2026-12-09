@@ -6,10 +6,7 @@ namespace CONMEBOL_Web.Components.Pages.Admin;
 
 public partial class Inscripcion
 {
-    [Parameter] public string? Torneo { get; set; }
     [CascadingParameter(Name = "EdicionActiva")] public string? EdicionCascada { get; set; }
-
-    private string TorneoOrigen => string.IsNullOrWhiteSpace(Torneo) ? "libertadores" : Torneo.Trim().ToLowerInvariant();
 
     private int _anioInput = DateTime.Now.Year;
     private string _romanoInput = "I";
@@ -95,13 +92,21 @@ public partial class Inscripcion
         {
             var tempLibTask = Api.GetTemporadasDisponiblesAsync("libertadores");
             var tempSudTask = Api.GetTemporadasDisponiblesAsync("sudamericana");
-            var clubesTask = Api.GetEquiposDisponiblesAsync(EdicionCascada ?? "2026-I");
 
-            await Task.WhenAll(tempLibTask, tempSudTask, clubesTask);
+            await Task.WhenAll(tempLibTask, tempSudTask);
 
             _edicionesExistentes = new HashSet<string>(
                 (await tempLibTask).Concat(await tempSudTask),
                 StringComparer.OrdinalIgnoreCase);
+
+            var edicionBase = !string.IsNullOrWhiteSpace(EdicionCascada)
+                ? EdicionCascada
+                : (_edicionesExistentes.OrderByDescending(e => e).FirstOrDefault() ?? "2026-I");
+
+            if (string.IsNullOrWhiteSpace(EdicionCascada) && _edicionesExistentes.Count > 0)
+            {
+                SugerirSiguienteEdicion(edicionBase);
+            }
 
             while (_edicionesExistentes.Contains(EdicionFormateada))
             {
@@ -110,7 +115,9 @@ public partial class Inscripcion
                 _romanoInput = siguiente;
             }
 
-            _catalogo = (await clubesTask)
+            var clubes = await Api.GetEquiposDisponiblesAsync(edicionBase);
+
+            _catalogo = clubes
                 .OrderBy(c => c.RankingConmebol ?? 9999)
                 .ThenBy(c => c.Nombre)
                 .ToList();
@@ -237,7 +244,6 @@ public partial class Inscripcion
 
         try
         {
-            // 1. Verificar contra las temporadas disponibles que la edición no exista todavía
             var tempLib = await Api.GetTemporadasDisponiblesAsync("libertadores");
             var tempSud = await Api.GetTemporadasDisponiblesAsync("sudamericana");
 
@@ -249,10 +255,8 @@ public partial class Inscripcion
                 return;
             }
 
-            // 2. Crear la nueva edición/temporada en el backend
             string edicionCreada = await Api.CrearNuevaTemporadaAsync(edicion: edicionDestino);
 
-            // 3. Armar listas de cupos
             var directosLib = TodosLosSlots
                 .Where(s => s.Torneo == "libertadores" && s.EsFaseLiga)
                 .Select(s => new EquipoInscritoRequest(s.EquipoId, s.EtiquetaCampeon))
@@ -273,12 +277,10 @@ public partial class Inscripcion
                 .Select(s => new EquipoInscritoRequest(s.EquipoId, "NINGUNA"))
                 .ToList();
 
-            // 4. Inscribir los equipos en ambos torneos para la edición recién creada
             await Api.InscribirEquiposAsync("libertadores", edicionCreada, directosLib, previaLib);
             await Api.InscribirEquiposAsync("sudamericana", edicionCreada, directosSud, previaSud);
 
-            // 5. Navegar limpio al inicio (la nueva edición queda activa)
-            Nav.NavigateTo($"/{TorneoOrigen}", forceLoad: true);
+            Nav.NavigateTo("/", forceLoad: true);
         }
         catch (Exception ex)
         {

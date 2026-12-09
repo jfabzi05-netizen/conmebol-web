@@ -140,4 +140,9 @@ public partial class Historia
             _creandoTemporada = false;
         }
     }
+
+    private void IrAInscripcion()
+    {
+        Nav.NavigateTo($"/inscripcion");
+    }
 }
