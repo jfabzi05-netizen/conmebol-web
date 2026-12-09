@@ -1,0 +1,144 @@
+/* CSS for HistoriaCarrusel component */
+.historia-carousel-bar {
+    width: 100%;
+    background-color: #050507;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 1.15rem 1.5rem;
+}
+
+.historia-carousel-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.carousel-nav-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent-secondary, #D4AF37);
+    background-color: transparent;
+    color: var(--accent-secondary, #D4AF37);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.18s ease;
+}
+
+    .carousel-nav-btn:hover:not(:disabled) {
+        background-color: var(--accent-secondary, #D4AF37);
+        color: var(--accent-primary, #050507);
+    }
+
+    .carousel-nav-btn:disabled {
+        opacity: 0.32;
+        cursor: not-allowed;
+    }
+
+.historia-cards-viewport {
+    flex: 1;
+    overflow: hidden;
+}
+
+.historia-cards-track {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.edition-card {
+    background-color: var(--accent-primary, #14171F);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 0.9rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: transform 0.16s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+    .edition-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent-secondary, #D4AF37);
+    }
+
+    .edition-card.active {
+        background-color: var(--accent-secondary, #D4AF37);
+        border-color: var(--accent-secondary, #D4AF37);
+        color: var(--accent-primary, #0B132B);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+
+.edition-logo-box {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.edition-champion-logo {
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+}
+
+.edition-tbd-shield {
+    width: 38px;
+    height: 42px;
+    background-color: rgba(255, 255, 255, 0.14);
+    clip-path: polygon(0 0, 100% 0, 100% 65%, 50% 100%, 0 65%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: currentColor;
+}
+
+.edition-card.active .edition-tbd-shield {
+    background-color: rgba(0, 0, 0, 0.12);
+}
+
+.edition-label {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    font-variant-numeric: tabular-nums;
+}
+
+.btn-nueva-edicion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 0.85rem 1.45rem;
+    border-radius: 10px;
+    border: 1.5px solid var(--accent-secondary, #D4AF37);
+    background-color: transparent;
+    color: var(--accent-secondary, #D4AF37);
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.18s ease;
+}
+
+    .btn-nueva-edicion:hover:not(:disabled) {
+        background-color: var(--accent-secondary, #D4AF37);
+        color: var(--accent-primary, #050507);
+    }
+
+    .btn-nueva-edicion:disabled {
+        opacity: 0.5;
+        cursor: wait;
+    }

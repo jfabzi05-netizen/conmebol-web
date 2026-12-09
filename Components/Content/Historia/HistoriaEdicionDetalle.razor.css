@@ -1,0 +1,80 @@
+/* CSS for HistoriaEdicionDetalle component */
+.historia-loading {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: #5A6275;
+    font-weight: 600;
+}
+
+.edicion-hero-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E6EF;
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.edicion-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    background-color: var(--accent-primary, #111827);
+    color: var(--accent-secondary, #FFFFFF);
+    margin-bottom: 0.35rem;
+}
+
+.edicion-hero-info h2 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #111827;
+}
+
+.edicion-hero-info p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #5A6275;
+}
+
+.champion-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 0.75rem 1.15rem;
+}
+
+.champion-banner-logo {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.champion-tag {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    color: var(--accent-primary, #111827);
+}
+
+.champion-name {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #111827;
+}
+
+.runnerup-text {
+    color: #64748B;
+    font-size: 0.82rem;
+}

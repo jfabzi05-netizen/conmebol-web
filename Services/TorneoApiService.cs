@@ -247,4 +247,14 @@ public class TorneoApiService
                 ? $"Error HTTP {(int)response.StatusCode} ({response.ReasonPhrase})"
                 : detalle);
     }
+
+    public async Task<List<HistorialEdicionDto>> GetHistorialTorneoAsync(string torneo, CancellationToken ct = default)
+    {
+        var slug = torneo.Trim().ToLowerInvariant();
+        var key = $"historia:{slug}";
+        var url = $"api/torneos/{slug}/historia";
+
+        var result = await _cache.GetOrAddAsync(key, () => _http.GetFromJsonAsync<List<HistorialEdicionDto>>(url, JsonOptions, ct));
+        return result ?? [];
+    }
 }

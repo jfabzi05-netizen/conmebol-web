@@ -1,0 +1,61 @@
+﻿@using CONMEBOL_Web.Models
+@using CONMEBOL_Web.Services
+@using CONMEBOL_Web.Components.Content.Clasificaciones
+
+@if (Cargando)
+{
+    <div class="historia-loading">Cargando edición @EdicionInfo?.Edicion...</div>
+}
+else if (Detalle is not null)
+{
+    <div class="edicion-hero-card">
+        <div class="edicion-hero-info">
+            <span class="edicion-badge">EDICIÓN @Detalle.EdicionActiva</span>
+            <h2>@Torneo.Nombre @Detalle.EdicionActiva</h2>
+            <p>Estado: <strong>@FormatearEstado(Detalle.Estado)</strong></p>
+        </div>
+
+        @if (EdicionInfo?.Campeon is not null)
+        {
+            <div class="champion-banner">
+                <img src="@EdicionInfo.Campeon.EscudoUrl" alt="@EdicionInfo.Campeon.Nombre" class="champion-banner-logo" />
+                <div>
+                    <span class="champion-tag">CAMPEÓN</span>
+                    <div class="champion-name">@EdicionInfo.Campeon.Nombre</div>
+                    @if (EdicionInfo.Subcampeon is not null)
+                    {
+                        <small class="runnerup-text">Subcampeón: @EdicionInfo.Subcampeon.Nombre</small>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <ClasificacionFinal TorneoNormalizado="@Torneo.Slug"
+                        TablaLiga="@(Detalle.FaseLiga?.TablaPosiciones ?? [])"
+                        VistaFinal="@Detalle.FaseFinal"
+                        Cargando="false"
+                        FaseLigaDisponible="@(Detalle.FaseLiga?.Disponible ?? false)"
+                        FaseFinalDisponible="@(Detalle.FaseFinal?.FaseFinalDisponible ?? false)"
+                        TrofeoUrl="@Torneo.Trofeo" />
+}
+
+@code {
+    [Parameter, EditorRequired] public TorneoConfig Torneo { get; set; } = default!;
+    [Parameter] public HistorialEdicionDto? EdicionInfo { get; set; }
+    [Parameter] public VistaTorneoCompletaDto? Detalle { get; set; }
+    [Parameter] public bool Cargando { get; set; }
+
+    private static string FormatearEstado(string estado) => estado switch
+    {
+        "SIN_EQUIPOS" => "Pendiente de inscripción",
+        "LISTO_SORTEO_PREVIA" => "Listo para sorteo Fase Previa",
+        "EN_JUEGO_PREVIA" => "Fase Previa en juego",
+        "LISTO_SORTEO_LIGA" => "Listo para sorteo Fase de Liga",
+        "EN_JUEGO_LIGA" => "Fase de Liga en juego",
+        "LISTO_SORTEO_PLAYOFF" => "Listo para sorteo Fase Final",
+        "EN_JUEGO_ELIMINATORIA" => "Fase Final en juego",
+        "FINALIZADA" => "Finalizada",
+        _ => estado
+    };
+}

@@ -56,3 +56,12 @@ public record VideoDestacadoDto(
     string Subtitulo,
     string Duracion
 );
+
+public sealed record HistorialEdicionDto(
+    long TemporadaId,
+    string Edicion,
+    bool Activa,
+    string Estado,
+    EquipoResumenDto? Campeon,
+    EquipoResumenDto? Subcampeon
+);

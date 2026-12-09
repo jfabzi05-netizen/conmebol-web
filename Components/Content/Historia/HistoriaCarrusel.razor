@@ -1,0 +1,111 @@
+﻿@using CONMEBOL_Web.Services
+
+<section class="historia-carousel-bar">
+    <div class="historia-carousel-inner">
+
+        <button type="button"
+                class="carousel-nav-btn"
+                title="Anterior"
+                disabled="@(_offset <= 0)"
+                @onclick="Retroceder">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+        </button>
+
+        <div class="historia-cards-viewport">
+            @if (Cargando)
+            {
+                <div class="historia-cards-track">
+                    @for (int i = 0; i < CardsPorVista; i++)
+                    {
+                        <div class="edition-card skeleton">
+                            <div class="edition-tbd-shield" aria-hidden="true"></div>
+                            <span class="edition-label">----</span>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="historia-cards-track">
+                    @foreach (var item in EdicionesVisibles)
+                    {
+                        bool seleccionada = string.Equals(item.Edicion, EdicionSeleccionada, StringComparison.OrdinalIgnoreCase);
+                        <button type="button"
+                                class="edition-card @(seleccionada ? "active" : "")"
+                                title="@(item.Campeon is not null ? $"Campeón: {item.Campeon.Nombre}" : "Edición en curso")"
+                                @onclick="() => OnSeleccionar.InvokeAsync(item.Edicion)">
+
+                            <div class="edition-logo-box">
+                                @if (item.Campeon is not null && !string.IsNullOrWhiteSpace(item.Campeon.EscudoUrl))
+                                {
+                                    <img src="@item.Campeon.EscudoUrl" alt="@item.Campeon.Nombre" class="edition-champion-logo" />
+                                }
+                                else
+                                {
+                                    <div class="edition-tbd-shield" aria-hidden="true">?</div>
+                                }
+                            </div>
+
+                            <span class="edition-label">@item.Edicion</span>
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+
+        <button type="button"
+                class="carousel-nav-btn"
+                title="Siguiente"
+                disabled="@(_offset + CardsPorVista >= Ediciones.Count)"
+                @onclick="Avanzar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </button>
+
+        <button type="button"
+                class="btn-nueva-edicion"
+                disabled="@Creando"
+                @onclick="() => OnCrearNueva.InvokeAsync()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>@(Creando ? "Creando..." : "Nueva")</span>
+        </button>
+
+    </div>
+</section>
+
+@code {
+    [Parameter] public List<HistorialEdicionDto> Ediciones { get; set; } = [];
+    [Parameter] public string? EdicionSeleccionada { get; set; }
+    [Parameter] public bool Cargando { get; set; }
+    [Parameter] public bool Creando { get; set; }
+    [Parameter] public EventCallback<string> OnSeleccionar { get; set; }
+    [Parameter] public EventCallback OnCrearNueva { get; set; }
+
+    private int _offset = 0;
+    private const int CardsPorVista = 5;
+
+    private IEnumerable<HistorialEdicionDto> EdicionesVisibles
+        => Ediciones.Skip(_offset).Take(CardsPorVista);
+
+    protected override void OnParametersSet()
+    {
+        if (_offset >= Ediciones.Count)
+            _offset = 0;
+    }
+
+    private void Retroceder()
+    {
+        if (_offset > 0) _offset--;
+    }
+
+    private void Avanzar()
+    {
+        if (_offset + CardsPorVista < Ediciones.Count) _offset++;
+    }
+}

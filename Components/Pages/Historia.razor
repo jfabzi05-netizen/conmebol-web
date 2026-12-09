@@ -1,0 +1,23 @@
+﻿@page "/{TorneoSlug}/historia"
+@using CONMEBOL_Web.Components.Content.Historia
+
+<PageTitle>Historia | @TorneoActual.Nombre</PageTitle>
+
+<HistoriaCarrusel Ediciones="_ediciones"
+                  EdicionSeleccionada="@_edicionSeleccionada"
+                  Cargando="_cargandoHistorial"
+                  Creando="_creandoTemporada"
+                  OnSeleccionar="SeleccionarEdicionAsync"
+                  OnCrearNueva="CrearNuevaEdicionAsync" />
+
+<div style="max-width: 1360px; width: 100%; margin: 1.5rem auto; padding: 0 1.5rem;">
+    @if (!string.IsNullOrWhiteSpace(_errorMensaje))
+    {
+        <div class="alert-card error">@_errorMensaje</div>
+    }
+
+    <HistoriaEdicionDetalle Torneo="TorneoActual"
+                            EdicionInfo="@EdicionActualInfo"
+                            Detalle="_detalleEdicion"
+                            Cargando="_cargandoDetalle" />
+</div>
