@@ -28,8 +28,8 @@
                             <div class="playoff-pair-stack">
                                 @if (_haySorteoDefinido && llave is not null)
                                 {
-                                    @RenderSlotPlayoff(llave.EquipoB, llave.ProyeccionA, par.Superior)
-                                    @RenderSlotPlayoff(llave.EquipoA, llave.ProyeccionB, par.Inferior)
+                                    @RenderSlotPlayoff(llave.EquipoA, llave.ProyeccionA, par.Superior)
+                                    @RenderSlotPlayoff(llave.EquipoB, llave.ProyeccionB, par.Inferior)
                                 }
                                 else
                                 {
@@ -49,9 +49,9 @@
                         var llave = ObtenerLlave("OCTAVOS", i);
                         <div class="match-slot octavos-slot">
                             <div class="octavos-pair">
-                                @if (_haySorteoDefinido && llave?.EquipoB is not null)
+                                @if (_haySorteoDefinido && llave?.EquipoA is not null)
                                 {
-                                    @RenderTarjetaEquipoUnico(BuscarPosicion(llave.EquipoB.Id), llave.EquipoB.Nombre, llave.EquipoB.EscudoUrl)
+                                    @RenderTarjetaEquipoUnico(BuscarPosicion(llave.EquipoA.Id), llave.EquipoA.Nombre, llave.EquipoA.EscudoUrl)
                                 }
                                 else
                                 {
@@ -62,9 +62,9 @@
                                     </div>
                                 }
 
-                                @if (_haySorteoDefinido && llave?.EquipoA is not null)
+                                @if (_haySorteoDefinido && llave?.EquipoB is not null)
                                 {
-                                    @RenderTarjetaEquipoUnico(BuscarPosicion(llave.EquipoA.Id), llave.EquipoA.Nombre, llave.EquipoA.EscudoUrl)
+                                    @RenderTarjetaEquipoUnico(BuscarPosicion(llave.EquipoB.Id), llave.EquipoB.Nombre, llave.EquipoB.EscudoUrl)
                                 }
                                 else
                                 {
@@ -139,8 +139,8 @@
                             <div class="playoff-pair-stack">
                                 @if (_haySorteoDefinido && llave is not null)
                                 {
-                                    @RenderSlotPlayoff(llave.EquipoB, llave.ProyeccionA, par.Superior)
-                                    @RenderSlotPlayoff(llave.EquipoA, llave.ProyeccionB, par.Inferior)
+                                    @RenderSlotPlayoff(llave.EquipoA, llave.ProyeccionA, par.Superior)
+                                    @RenderSlotPlayoff(llave.EquipoB, llave.ProyeccionB, par.Inferior)
                                 }
                                 else
                                 {
@@ -160,9 +160,9 @@
                         var llave = ObtenerLlave("OCTAVOS", i);
                         <div class="match-slot octavos-slot">
                             <div class="octavos-pair">
-                                @if (_haySorteoDefinido && llave?.EquipoB is not null)
+                                @if (_haySorteoDefinido && llave?.EquipoA is not null)
                                 {
-                                    @RenderTarjetaEquipoUnico(BuscarPosicion(llave.EquipoB.Id), llave.EquipoB.Nombre, llave.EquipoB.EscudoUrl)
+                                    @RenderTarjetaEquipoUnico(BuscarPosicion(llave.EquipoA.Id), llave.EquipoA.Nombre, llave.EquipoA.EscudoUrl)
                                 }
                                 else
                                 {
@@ -173,9 +173,9 @@
                                     </div>
                                 }
 
-                                @if (_haySorteoDefinido && llave?.EquipoA is not null)
+                                @if (_haySorteoDefinido && llave?.EquipoB is not null)
                                 {
-                                    @RenderTarjetaEquipoUnico(BuscarPosicion(llave.EquipoA.Id), llave.EquipoA.Nombre, llave.EquipoA.EscudoUrl)
+                                    @RenderTarjetaEquipoUnico(BuscarPosicion(llave.EquipoB.Id), llave.EquipoB.Nombre, llave.EquipoB.EscudoUrl)
                                 }
                                 else
                                 {
