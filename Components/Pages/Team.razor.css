@@ -57,28 +57,3 @@
         grid-template-columns: 1fr;
     }
 }
-
-.historia-season-banner {
-    width: 100%;
-    background-color: var(--accent-secondary);
-    color: var(--accent-primary);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-.historia-season-banner-inner {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0.3rem 1.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.historia-season-title {
-    font-size: 0.8rem;
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
-    text-align: center;
-}

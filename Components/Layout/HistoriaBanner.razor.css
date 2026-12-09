@@ -1,0 +1,27 @@
+/* CSS for HistoriaBanner component */
+.historia-season-banner {
+    width: 100%;
+    background-color: var(--accent-secondary);
+    color: var(--accent-primary);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.historia-season-banner {
+    position: sticky;
+    top: var(--navbar-height, 64px);
+    z-index: 90;
+    width: 100%;
+    background-color: var(--accent-secondary);
+    color: var(--accent-primary);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.historia-season-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    text-align: center;
+}

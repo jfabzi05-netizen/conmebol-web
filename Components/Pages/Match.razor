@@ -9,11 +9,7 @@
 
     @if (EsModoHistoria)
     {
-        <div class="historia-season-banner">
-            <div class="historia-season-banner-inner">
-                <span class="historia-season-title">Temporada @EdicionActual</span>
-            </div>
-        </div>
+        <HistoriaBanner Edicion="@(EsModoHistoria ? EdicionActual : null)" />
     }
 
     <MatchHero Partido="_partido"

@@ -1,0 +1,12 @@
+﻿@if (!string.IsNullOrWhiteSpace(Edicion))
+{
+    <div class="historia-season-banner" role="region" aria-label="Temporada histórica">
+        <div class="historia-season-banner-inner">
+            <span class="historia-season-title">Temporada @Edicion</span>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string? Edicion { get; set; }
+}
