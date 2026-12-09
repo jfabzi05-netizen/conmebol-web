@@ -1,7 +1,7 @@
 /* CSS for HistoriaBanner component */
 .historia-season-banner {
     position: sticky;
-    top: var(--navbar-height, 64px);
+    top: 83px; /* 82px de altura + 1px de borde inferior del Navbar */
     z-index: 90;
     width: 100%;
     background-color: var(--accent-secondary);
