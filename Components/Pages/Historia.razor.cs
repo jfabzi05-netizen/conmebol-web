@@ -7,9 +7,11 @@ namespace CONMEBOL_Web.Components.Pages;
 public partial class Historia
 {
     [Parameter] public string TorneoSlug { get; set; } = "libertadores";
+    [Parameter] public string? Edicion { get; set; }
     [CascadingParameter] public TorneoConfig TorneoActual { get; set; } = TorneoConfig.ObtenerPorSlug("libertadores");
 
     [Inject] private TorneoApiService Api { get; set; } = default!;
+    [Inject] private NavigationManager Nav { get; set; } = default!;
 
     private List<HistorialEdicionDto> _ediciones = [];
     private string? _edicionSeleccionada;
@@ -21,15 +23,34 @@ public partial class Historia
     private bool _creandoTemporada = false;
     private string? _errorMensaje;
 
+    private string? _ultimoSlugCargado;
+
     private HistorialEdicionDto? EdicionActualInfo
         => _ediciones.FirstOrDefault(e => string.Equals(e.Edicion, _edicionSeleccionada, StringComparison.OrdinalIgnoreCase));
 
     protected override async Task OnParametersSetAsync()
     {
-        await CargarHistorialAsync();
+        var slugActual = TorneoActual.Slug;
+
+        // 1. Si cambiamos de torneo (ej. Libertadores -> Sudamericana), cargamos su lista histórica
+        if (!string.Equals(_ultimoSlugCargado, slugActual, StringComparison.OrdinalIgnoreCase))
+        {
+            _ultimoSlugCargado = slugActual;
+            _edicionSeleccionada = null;
+            _detalleEdicion = null;
+            await CargarHistorialAsync(Edicion);
+            return;
+        }
+
+        // 2. Si solo cambió el parámetro {Edicion} en la URL (ej. navegación atrás/adelante o NavigateTo)
+        if (!string.IsNullOrWhiteSpace(Edicion) &&
+            !string.Equals(Edicion, _edicionSeleccionada, StringComparison.OrdinalIgnoreCase))
+        {
+            await SeleccionarEdicionAsync(Edicion, actualizarUrl: false);
+        }
     }
 
-    private async Task CargarHistorialAsync(string? edicionForzar = null)
+    private async Task CargarHistorialAsync(string? edicionInicial = null)
     {
         _cargandoHistorial = true;
         _errorMensaje = null;
@@ -38,15 +59,15 @@ public partial class Historia
         {
             _ediciones = await Api.GetHistorialTorneoAsync(TorneoActual.Slug);
 
-            // Auto-selecciona la edición más reciente al entrar.
-            // Si prefieres que HistoriaHero no se muestre hasta que el usuario haga clic, elimina este bloque if:
             if (_ediciones.Count > 0)
             {
-                string objetivo = !string.IsNullOrWhiteSpace(edicionForzar)
-                    ? edicionForzar
-                    : _ediciones[0].Edicion;
+                // Si venía una edición en la URL y existe en el historial, la usamos; si no, la más reciente
+                var encontrada = !string.IsNullOrWhiteSpace(edicionInicial)
+                    ? _ediciones.FirstOrDefault(e => string.Equals(e.Edicion, edicionInicial, StringComparison.OrdinalIgnoreCase))
+                    : null;
 
-                await SeleccionarEdicionAsync(objetivo);
+                string objetivo = encontrada?.Edicion ?? _ediciones[0].Edicion;
+                await SeleccionarEdicionAsync(objetivo, actualizarUrl: true);
             }
         }
         catch (Exception ex)
@@ -59,12 +80,26 @@ public partial class Historia
         }
     }
 
-    private async Task SeleccionarEdicionAsync(string edicion)
+    private Task SeleccionarEdicionAsync(string edicion)
+        => SeleccionarEdicionAsync(edicion, actualizarUrl: true);
+
+    private async Task SeleccionarEdicionAsync(string edicion, bool actualizarUrl)
     {
         _edicionSeleccionada = edicion;
         _tabActivo = "PARTIDOS";
         _cargandoDetalle = true;
         _errorMensaje = null;
+
+        if (actualizarUrl)
+        {
+            var rutaDestino = $"/{TorneoActual.Slug}/historia/{Uri.EscapeDataString(edicion)}";
+            var rutaActual = "/" + Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Trim('/');
+
+            if (!string.Equals(rutaActual, rutaDestino, StringComparison.OrdinalIgnoreCase))
+            {
+                Nav.NavigateTo(rutaDestino, replace: false);
+            }
+        }
 
         try
         {
@@ -93,8 +128,8 @@ public partial class Historia
 
         try
         {
-            string nuevaEdicion = await Api.CrearNuevaTemporadaAsync();
-            await CargarHistorialAsync(nuevaEdicion);
+            await Api.CrearNuevaTemporadaAsync();
+            await CargarHistorialAsync();
         }
         catch (Exception ex)
         {
