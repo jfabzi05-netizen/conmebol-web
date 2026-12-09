@@ -24,7 +24,7 @@
                     }
 
                     <div class="hero-champion-meta">
-                        <span class="hero-champion-kicker">CAMPEÓN · @EdicionActual</span>
+                        <span class="hero-champion-kicker">CAMPEÓN</span>
                         <div class="hero-champion-name">@EdicionInfo.Campeon.Nombre</div>
                     </div>
                 </div>
@@ -85,19 +85,33 @@
     {
         get
         {
-            if (EdicionInfo?.Campeon is not null && EdicionInfo?.Subcampeon is not null)
-                return $"El camino hacia la gloria de {EdicionInfo.Campeon.Nombre} ante {EdicionInfo.Subcampeon.Nombre}";
+            if (Torneo.Slug == "libertadores")
+            {
+                if (EdicionInfo?.Campeon is not null && EdicionInfo?.Subcampeon is not null)
+                    return $"El camino hacia la gloria de {EdicionInfo.Campeon.Nombre} ante {EdicionInfo.Subcampeon.Nombre}";
 
-            if (EdicionInfo?.Campeon is not null)
-                return $"La consagración de {EdicionInfo.Campeon.Nombre} en la edición {EdicionActual}";
+                if (EdicionInfo?.Campeon is not null)
+                    return $"El camino hacia la gloria de {EdicionInfo.Campeon.Nombre} en la edición {EdicionActual}";
 
-            return $"El camino hacia la gloria en la {Torneo.Nombre} {EdicionActual}";
+                return $"El camino hacia la gloria en la {Torneo.Nombre} {EdicionActual}";
+            }
+            else
+            {
+                if (EdicionInfo?.Campeon is not null && EdicionInfo?.Subcampeon is not null)
+                    return $"La gran conquista de {EdicionInfo.Campeon.Nombre} ante {EdicionInfo.Subcampeon.Nombre}";
+
+                if (EdicionInfo?.Campeon is not null)
+                    return $"La gran conquista de {EdicionInfo.Campeon.Nombre} en la edición {EdicionActual}";
+
+                return $"La gran conquista en la {Torneo.Nombre} {EdicionActual}";
+            }
+
         }
     }
 
     private static readonly (string Codigo, string Etiqueta)[] TabsDisponibles =
     [
-        ("RESUMEN", "Resumen"),
+        //("RESUMEN", "Resumen"),
         ("PARTIDOS", "Partidos"),
         ("CLASIFICACION", "Clasificación"),
         ("SORTEOS", "Sorteos"),
