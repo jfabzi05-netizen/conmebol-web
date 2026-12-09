@@ -1,10 +1,24 @@
 ﻿@page "/{Torneo}/equipo/{EquipoId}"
+@page "/{Torneo}/historia/{Edicion}/equipo/{EquipoId}"
 @rendermode InteractiveServer
 @using CONMEBOL_Web.Components.Content.Team
 
 <PageTitle>@TituloPagina | @NombreTorneo @EdicionActual</PageTitle>
 
 <div class="team-page">
+
+    @if (EsModoHistoria)
+    {
+        <div class="historia-season-banner">
+            <div class="historia-season-banner-inner">
+                <a href="@($"/{TorneoNormalizado}/historia/{Uri.EscapeDataString(EdicionActual)}")"
+                   class="historia-back-link">
+                    ← Historia
+                </a>
+                <span class="historia-season-title">Temporada @EdicionActual</span>
+            </div>
+        </div>
+    }
 
     <TeamHero Equipo="_equipo"
               TorneoNormalizado="@TorneoNormalizado"

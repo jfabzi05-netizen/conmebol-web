@@ -57,3 +57,39 @@
         grid-template-columns: 1fr;
     }
 }
+
+.historia-season-banner {
+    width: 100%;
+    background-color: var(--accent-tertiary);
+    color: #FFFFFF;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.historia-season-banner-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0.65rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.historia-season-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+.historia-back-link {
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: color 0.15s ease;
+}
+
+    .historia-back-link:hover {
+        color: #FFFFFF;
+    }
