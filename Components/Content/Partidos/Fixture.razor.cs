@@ -10,7 +10,7 @@ namespace CONMEBOL_Web.Components.Content.Partidos
         [Parameter] public bool Cargando { get; set; }
         [Parameter] public string SubtituloInstancia { get; set; } = "";
         [Parameter] public string TorneoSlug { get; set; } = "libertadores";
-        [Parameter] public string Edicion { get; set; } = "2026-I";
+        [Parameter] public string Edicion { get; set; } = string.Empty;
 
         [Parameter] public string? EdicionHistoria { get; set; }
 

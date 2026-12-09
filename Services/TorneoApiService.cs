@@ -138,7 +138,7 @@ public class TorneoApiService
         return _cache.GetOrAddAsync(url, () => _http.GetFromJsonAsync<EstadoTemporadaDto>(url, JsonOptions, ct));
     }
 
-    public async Task<List<EquipoDisponibleDto>> GetEquiposDisponiblesAsync(string edicion = "2026-I", CancellationToken ct = default)
+    public async Task<List<EquipoDisponibleDto>> GetEquiposDisponiblesAsync(string edicion, CancellationToken ct = default)
     {
         var url = ConEdicion("api/torneos/equipos-disponibles", edicion);
         var result = await _cache.GetOrAddAsync(url, () => _http.GetFromJsonAsync<List<EquipoDisponibleDto>>(url, JsonOptions, ct));
@@ -171,7 +171,7 @@ public class TorneoApiService
         _cache.InvalidarTodo();
     }
 
-    public async Task<VistaSorteosDto?> SortearFasePreviaAsync(string torneo, string edicion = "2026-I", CancellationToken ct = default)
+    public async Task<VistaSorteosDto?> SortearFasePreviaAsync(string torneo, string edicion, CancellationToken ct = default)
     {
         var response = await _http.PostAsync(ConEdicion($"api/torneos/{torneo}/sortear/previa", edicion), null, ct);
         await EnsureSuccessWithMessageAsync(response, ct);
@@ -179,7 +179,7 @@ public class TorneoApiService
         return await response.Content.ReadFromJsonAsync<VistaSorteosDto>(JsonOptions, ct);
     }
 
-    public async Task<VistaSorteosDto?> SortearFaseLigaAsync(string torneo, string edicion = "2026-I", CancellationToken ct = default)
+    public async Task<VistaSorteosDto?> SortearFaseLigaAsync(string torneo, string edicion, CancellationToken ct = default)
     {
         var response = await _http.PostAsync(ConEdicion($"api/torneos/{torneo}/sortear/liga", edicion), null, ct);
         await EnsureSuccessWithMessageAsync(response, ct);
@@ -187,7 +187,7 @@ public class TorneoApiService
         return await response.Content.ReadFromJsonAsync<VistaSorteosDto>(JsonOptions, ct);
     }
 
-    public async Task<VistaSorteosDto?> SortearFaseEliminatoriaAsync(string torneo, string edicion = "2026-I", CancellationToken ct = default)
+    public async Task<VistaSorteosDto?> SortearFaseEliminatoriaAsync(string torneo, string edicion, CancellationToken ct = default)
     {
         var response = await _http.PostAsync(ConEdicion($"api/torneos/{torneo}/sortear/eliminatoria", edicion), null, ct);
         await EnsureSuccessWithMessageAsync(response, ct);
