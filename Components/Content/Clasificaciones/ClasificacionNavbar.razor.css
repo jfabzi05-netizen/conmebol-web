@@ -1,7 +1,7 @@
 /* CSS for ClasificacionNavbar component */
 .clasificacion-hero {
     width: 100%;
-    background-color: var(--accent-primary);
+    background-color: var(--subnav-bg, var(--accent-primary));
     color: #FFFFFF;
     padding: 2rem 1.5rem 1.65rem 1.5rem;
 }

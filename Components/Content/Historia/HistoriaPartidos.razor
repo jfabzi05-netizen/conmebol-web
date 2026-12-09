@@ -1,5 +1,5 @@
 ﻿@using CONMEBOL_Web.Models
-
+<div style="--subnav-bg: var(--accent-tertiary);">
 <PartidosNavbar Instancias="_instanciasDisponibles"
                 @bind-IndiceSeleccionado="_indiceSeleccionado" />
 
@@ -8,6 +8,7 @@
          SubtituloInstancia="@SubtituloActual"
          TorneoSlug="@TorneoSlug"
          Edicion="@Edicion" />
+</div>
 
 @code {
     [Parameter, EditorRequired] public string TorneoSlug { get; set; } = "libertadores";
