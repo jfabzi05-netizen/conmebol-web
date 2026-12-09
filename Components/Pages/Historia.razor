@@ -11,7 +11,7 @@
                   OnSeleccionar="SeleccionarEdicionAsync"
                   OnCrearNueva="CrearNuevaEdicionAsync" />
 
-<!-- 2. HERO DE LA EDICIÓN SELECCIONADA (APARECE AL SELECCIONAR EN EL CARRUSEL) -->
+<!-- 2. HERO DE LA EDICIÓN SELECCIONADA -->
 @if (!string.IsNullOrWhiteSpace(_edicionSeleccionada))
 {
     <HistoriaHero Torneo="TorneoActual"
@@ -21,15 +21,30 @@
                   OnTabChanged="CambiarTab" />
 }
 
-<!-- 3. DETALLE DE LA EDICIÓN -->
-<div style="max-width: 1360px; width: 100%; margin: 1.5rem auto; padding: 0 1.5rem;">
-    @if (!string.IsNullOrWhiteSpace(_errorMensaje))
-    {
+@if (!string.IsNullOrWhiteSpace(_errorMensaje))
+{
+    <div style="max-width: 1360px; width: 100%; margin: 1.5rem auto 0 auto; padding: 0 1.5rem;">
         <div class="alert-card error">@_errorMensaje</div>
-    }
+    </div>
+}
 
-    <HistoriaEdicionDetalle Torneo="TorneoActual"
-                            EdicionInfo="@EdicionActualInfo"
-                            Detalle="_detalleEdicion"
-                            Cargando="_cargandoDetalle" />
-</div>
+<!-- 3. CONTENIDO DINÁMICO SEGÚN EL TAB ELEGIDO -->
+@if (!string.IsNullOrWhiteSpace(_edicionSeleccionada))
+{
+    @if (_tabActivo == "PARTIDOS")
+    {
+        <HistoriaPartidos TorneoSlug="@TorneoActual.Slug"
+                          Edicion="@_edicionSeleccionada"
+                          VistaPartidos="@_detalleEdicion?.Partidos"
+                          Cargando="_cargandoDetalle" />
+    }
+    else
+    {
+        <div style="max-width: 1360px; width: 100%; margin: 1.5rem auto; padding: 0 1.5rem;">
+            <HistoriaEdicionDetalle Torneo="TorneoActual"
+                                    EdicionInfo="@EdicionActualInfo"
+                                    Detalle="_detalleEdicion"
+                                    Cargando="_cargandoDetalle" />
+        </div>
+    }
+}

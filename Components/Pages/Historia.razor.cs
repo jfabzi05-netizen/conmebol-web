@@ -14,7 +14,7 @@ public partial class Historia
     private List<HistorialEdicionDto> _ediciones = [];
     private string? _edicionSeleccionada;
     private VistaTorneoCompletaDto? _detalleEdicion;
-    private string _tabActivo = "RESUMEN";
+    private string _tabActivo = "PARTIDOS";
 
     private bool _cargandoHistorial = true;
     private bool _cargandoDetalle = false;
@@ -62,7 +62,7 @@ public partial class Historia
     private async Task SeleccionarEdicionAsync(string edicion)
     {
         _edicionSeleccionada = edicion;
-        _tabActivo = "RESUMEN";
+        _tabActivo = "PARTIDOS";
         _cargandoDetalle = true;
         _errorMensaje = null;
 

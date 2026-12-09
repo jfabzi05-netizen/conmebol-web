@@ -1,0 +1,125 @@
+﻿@using CONMEBOL_Web.Models
+
+<PartidosNavbar Instancias="_instanciasDisponibles"
+                @bind-IndiceSeleccionado="_indiceSeleccionado" />
+
+<Fixture Partidos="PartidosFiltrados"
+         Cargando="Cargando"
+         SubtituloInstancia="@SubtituloActual"
+         TorneoSlug="@TorneoSlug"
+         Edicion="@Edicion" />
+
+@code {
+    [Parameter, EditorRequired] public string TorneoSlug { get; set; } = "libertadores";
+    [Parameter, EditorRequired] public string Edicion { get; set; } = string.Empty;
+    [Parameter] public VistaPartidosDto? VistaPartidos { get; set; }
+    [Parameter] public bool Cargando { get; set; }
+
+    private List<InstanciaFiltroItem> _instanciasDisponibles = [];
+    private int _indiceSeleccionado = 0;
+    private string? _ultimaEdicionProcesada;
+
+    private static readonly List<InstanciaFiltroItem> TodasLasInstancias =
+    [
+        new("FASE_PREVIA", "IDA", "Fase Previa - Ida"),
+        new("FASE_PREVIA", "VUELTA", "Fase Previa - Vuelta"),
+        new("FASE_LIGA", "JORNADA_1", "Fase de Liga - Jornada 1"),
+        new("FASE_LIGA", "JORNADA_2", "Fase de Liga - Jornada 2"),
+        new("FASE_LIGA", "JORNADA_3", "Fase de Liga - Jornada 3"),
+        new("FASE_LIGA", "JORNADA_4", "Fase de Liga - Jornada 4"),
+        new("FASE_LIGA", "JORNADA_5", "Fase de Liga - Jornada 5"),
+        new("FASE_LIGA", "JORNADA_6", "Fase de Liga - Jornada 6"),
+        new("FASE_LIGA", "JORNADA_7", "Fase de Liga - Jornada 7"),
+        new("FASE_LIGA", "JORNADA_8", "Fase de Liga - Jornada 8"),
+        new("PLAYOFF", "IDA", "Playoffs - Ida"),
+        new("PLAYOFF", "VUELTA", "Playoffs - Vuelta"),
+        new("OCTAVOS", "IDA", "Octavos de Final - Ida"),
+        new("OCTAVOS", "VUELTA", "Octavos de Final - Vuelta"),
+        new("CUARTOS", "IDA", "Cuartos de Final - Ida"),
+        new("CUARTOS", "VUELTA", "Cuartos de Final - Vuelta"),
+        new("SEMIFINAL", "IDA", "Semifinales - Ida"),
+        new("SEMIFINAL", "VUELTA", "Semifinales - Vuelta"),
+        new("FINAL", "UNICO", "Final")
+    ];
+
+    private List<PartidoResumenDto> TodosLosPartidos => VistaPartidos?.Partidos ?? [];
+
+    private InstanciaFiltroItem? InstanciaActual =>
+        (_instanciasDisponibles.Count > 0 && _indiceSeleccionado >= 0 && _indiceSeleccionado < _instanciasDisponibles.Count)
+            ? _instanciasDisponibles[_indiceSeleccionado]
+            : null;
+
+    private string SubtituloActual => InstanciaActual?.Etiqueta ?? "Sin partidos programados";
+
+    private IEnumerable<PartidoResumenDto> PartidosFiltrados
+    {
+        get
+        {
+            if (InstanciaActual is null) return [];
+
+            return TodosLosPartidos
+                .Where(p =>
+                    CoincideFase(p.Fase, InstanciaActual.Fase) &&
+                    CoincideJornada(p.Jornada, InstanciaActual.Jornada))
+                .OrderBy(p => p.FechaHora ?? DateTime.MaxValue)
+                .ThenBy(p => p.Id);
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (Cargando || VistaPartidos is null) return;
+        if (_ultimaEdicionProcesada == $"{TorneoSlug}:{Edicion}" && _instanciasDisponibles.Count > 0) return;
+
+        _ultimaEdicionProcesada = $"{TorneoSlug}:{Edicion}";
+
+        _instanciasDisponibles = TodasLasInstancias
+            .Where(inst => TodosLosPartidos.Any(p =>
+                CoincideFase(p.Fase, inst.Fase) && CoincideJornada(p.Jornada, inst.Jornada)))
+            .ToList();
+
+        if (_instanciasDisponibles.Count == 0)
+        {
+            _instanciasDisponibles = [TodasLasInstancias[0]];
+            _indiceSeleccionado = 0;
+            return;
+        }
+
+        var partidoFoco = TodosLosPartidos.FirstOrDefault(p => Normalizar(p.Estado) == "EN_VIVO")
+                          ?? TodosLosPartidos.FirstOrDefault(p => Normalizar(p.Estado) == "PROGRAMADO" && p.Local != null)
+                          ?? TodosLosPartidos.LastOrDefault(p => Normalizar(p.Estado) == "FINALIZADO")
+                          ?? TodosLosPartidos.FirstOrDefault();
+
+        if (partidoFoco is not null)
+        {
+            var idx = _instanciasDisponibles.FindIndex(x =>
+                CoincideFase(partidoFoco.Fase, x.Fase) &&
+                CoincideJornada(partidoFoco.Jornada, x.Jornada));
+
+            _indiceSeleccionado = idx >= 0 ? idx : 0;
+        }
+        else
+        {
+            _indiceSeleccionado = 0;
+        }
+    }
+
+    private static bool CoincideFase(string? fasePartido, string faseFiltro)
+    {
+        string a = Normalizar(fasePartido);
+        string b = Normalizar(faseFiltro);
+        return a == b || (b == "PLAYOFF" && a == "PLAYOFFS");
+    }
+
+    private static bool CoincideJornada(string? jornadaPartido, string jornadaFiltro)
+    {
+        string a = Normalizar(jornadaPartido);
+        string b = Normalizar(jornadaFiltro);
+        return a == b || (b == "UNICO" && a is "UNICO" or "PARTIDO_UNICO");
+    }
+
+    private static string Normalizar(string? valor) =>
+        string.IsNullOrWhiteSpace(valor)
+            ? ""
+            : valor.Trim().ToUpperInvariant().Replace(" ", "_").Replace("-", "_");
+}
