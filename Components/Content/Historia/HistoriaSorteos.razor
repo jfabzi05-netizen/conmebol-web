@@ -1,0 +1,109 @@
+﻿@using CONMEBOL_Web.Models
+
+<div class="sorteos-page">
+    <SorteosNavbar RondasDisponibles="RondasDisponibles"
+                   RondaSeleccionada="@_rondaSeleccionada"
+                   RondaSeleccionadaChanged="OnRondaChanged"
+                   TabActiva="@_tabActiva"
+                   TabActivaChanged="OnTabChanged" />
+
+    <main class="sorteos-content">
+        <div class="sorteos-container">
+
+            @if (_tabActiva == TabSorteo.Bolilleros)
+            {
+                <SorteoBolilleros Vista="VistaSorteos"
+                                  RondaSeleccionada="@_rondaSeleccionada"
+                                  Cargando="Cargando" />
+            }
+            else if (Cargando)
+            {
+                <div class="state-card">
+                    <p>Cargando resultados del sorteo...</p>
+                </div>
+            }
+            else
+            {
+                <SorteoResultados Vista="VistaSorteos"
+                                  PartidosLiga="PartidosLiga"
+                                  RondaSeleccionada="@_rondaSeleccionada" />
+            }
+
+        </div>
+    </main>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string TorneoSlug { get; set; } = "libertadores";
+    [Parameter] public string Edicion { get; set; } = string.Empty;
+    [Parameter] public VistaSorteosDto? VistaSorteos { get; set; }
+    [Parameter] public VistaFaseLigaDto? VistaLiga { get; set; }
+    [Parameter] public bool Cargando { get; set; }
+
+    private TabSorteo _tabActiva = TabSorteo.Bolilleros;
+    private string _rondaSeleccionada = "FASE_PREVIA";
+    private string? _ultimaEdicionProcesada;
+
+    private static readonly List<RondaSorteoOpcion> Rondas =
+    [
+        new("FASE_PREVIA", "Fase Previa"),
+        new("FASE_LIGA", "Fase de Liga"),
+        new("FASE_FINAL", "Fase Final")
+    ];
+
+    private string EstadoActualNormalizado => VistaSorteos?.Estado?.Trim().ToUpperInvariant() ?? "";
+
+    private IEnumerable<RondaSorteoOpcion> RondasDisponibles => Rondas.Where(r => EsRondaDisponible(r.Codigo));
+
+    private List<PartidoResumenDto> PartidosLiga => VistaLiga?.Jornadas
+        .SelectMany(j => j.Partidos)
+        .ToList() ?? [];
+
+    private bool EsRondaDisponible(string codigo)
+    {
+        if (string.IsNullOrEmpty(EstadoActualNormalizado)) return codigo == "FASE_PREVIA";
+
+        return codigo switch
+        {
+            "FASE_PREVIA" => true,
+            "FASE_LIGA" => EstadoActualNormalizado is "LISTO_SORTEO_LIGA"
+                                                   or "EN_JUEGO_LIGA"
+                                                   or "LISTO_SORTEO_PLAYOFF"
+                                                   or "EN_JUEGO_ELIMINATORIA"
+                                                   or "FINALIZADA",
+            "FASE_FINAL" => EstadoActualNormalizado is "LISTO_SORTEO_PLAYOFF"
+                                                    or "EN_JUEGO_ELIMINATORIA"
+                                                    or "FINALIZADA",
+            _ => false
+        };
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (Cargando || VistaSorteos is null) return;
+
+        var clave = $"{TorneoSlug}:{Edicion}";
+        if (_ultimaEdicionProcesada != clave && !string.IsNullOrEmpty(EstadoActualNormalizado))
+        {
+            _ultimaEdicionProcesada = clave;
+            _tabActiva = TabSorteo.Bolilleros;
+            _rondaSeleccionada = EstadoActualNormalizado switch
+            {
+                "LISTO_SORTEO_LIGA" or "EN_JUEGO_LIGA" => "FASE_LIGA",
+                "LISTO_SORTEO_PLAYOFF" or "EN_JUEGO_ELIMINATORIA" or "FINALIZADA" => "FASE_FINAL",
+                _ => "FASE_PREVIA"
+            };
+        }
+    }
+
+    private void OnRondaChanged(string codigo)
+    {
+        if (EsRondaDisponible(codigo))
+            _rondaSeleccionada = codigo;
+    }
+
+    private void OnTabChanged(TabSorteo tab)
+    {
+        _tabActiva = tab;
+    }
+}

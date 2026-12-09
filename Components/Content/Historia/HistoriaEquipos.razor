@@ -1,0 +1,166 @@
+﻿@using CONMEBOL_Web.Models
+
+<div class="equipos-page">
+    <main class="equipos-content">
+        <div class="equipos-container">
+
+            @if (Cargando)
+            {
+                <section class="equipos-section" aria-hidden="true">
+                    <div class="uefa-teams-grid uefa-teams-grid-skeleton">
+                        @for (int i = 0; i < 36; i++)
+                        {
+                            <div class="uefa-team-item">
+                                <div class="uefa-logo-box">
+                                    <span class="shield-placeholder"></span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+            else if (_grupos.Count == 0)
+            {
+                <div class="state-card">
+                    <h3>Sin equipos inscritos</h3>
+                    <p>No hay participantes registrados para esta edición.</p>
+                </div>
+            }
+            else
+            {
+                @foreach (var grupo in _grupos)
+                {
+                    <section class="equipos-section">
+                        <h2 class="section-title">@grupo.Titulo</h2>
+
+                        <div class="uefa-teams-grid">
+                            @foreach (var club in grupo.Equipos)
+                            {
+                                <a class="uefa-team-item"
+                                   href="@($"/{TorneoSlug}/equipo/{club.Id}")"
+                                   title="@club.Nombre (@club.Pais)">
+                                    <div class="uefa-logo-box">
+                                        <img src="@ObtenerEscudo(club.EscudoUrl, club.Id)"
+                                             alt="@club.Nombre"
+                                             class="uefa-team-logo"
+                                             loading="lazy" />
+                                    </div>
+                                    <span class="uefa-team-name">@club.Nombre</span>
+                                    <span class="uefa-team-country">(@FormatearPais(club.Pais))</span>
+                                </a>
+                            }
+                        </div>
+                    </section>
+                }
+            }
+
+        </div>
+    </main>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string TorneoSlug { get; set; } = "libertadores";
+    [Parameter] public string Edicion { get; set; } = string.Empty;
+    [Parameter] public VistaSorteosDto? VistaSorteos { get; set; }
+    [Parameter] public VistaPartidosDto? VistaPartidos { get; set; }
+    [Parameter] public bool Cargando { get; set; }
+
+    private sealed record GrupoEquipos(int Orden, string Titulo, List<EquipoResumenDto> Equipos);
+    private sealed record FaseInfo(int Orden, string Titulo);
+
+    private List<GrupoEquipos> _grupos = [];
+    private string? _ultimaClaveProcesada;
+
+    protected override void OnParametersSet()
+    {
+        if (Cargando || VistaSorteos is null) return;
+
+        var clave = $"{TorneoSlug}:{Edicion}:{VistaSorteos.EquiposInscritos.Count}:{VistaPartidos?.Partidos.Count ?? 0}";
+        if (_ultimaClaveProcesada == clave) return;
+
+        _ultimaClaveProcesada = clave;
+        _grupos = AgruparPorUltimaFase(
+            VistaSorteos.EquiposInscritos ?? [],
+            VistaPartidos?.Partidos ?? []);
+    }
+
+    private static List<GrupoEquipos> AgruparPorUltimaFase(
+        List<EquipoResumenDto> inscritos,
+        List<PartidoResumenDto> partidos)
+    {
+        if (inscritos.Count == 0)
+            return [];
+
+        var faseMasAltaPorEquipo = new Dictionary<string, FaseInfo>(StringComparer.OrdinalIgnoreCase);
+
+        void RegistrarEquipoEnFase(string? equipoId, string? faseRaw)
+        {
+            if (string.IsNullOrWhiteSpace(equipoId)) return;
+            var info = ObtenerFaseInfo(faseRaw);
+            if (info is null) return;
+
+            if (!faseMasAltaPorEquipo.TryGetValue(equipoId, out var actual) || info.Orden < actual.Orden)
+            {
+                faseMasAltaPorEquipo[equipoId] = info;
+            }
+        }
+
+        foreach (var p in partidos)
+        {
+            RegistrarEquipoEnFase(p.Local?.Id, p.Fase);
+            RegistrarEquipoEnFase(p.Visitante?.Id, p.Fase);
+        }
+
+        var gruposTemp = new Dictionary<string, (int Orden, List<EquipoResumenDto> Lista)>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var eq in inscritos)
+        {
+            var fase = faseMasAltaPorEquipo.TryGetValue(eq.Id, out var encontrada)
+                ? encontrada
+                : (eq.ClasificadoFaseLiga
+                    ? new FaseInfo(6, "Fase de Liga")
+                    : new FaseInfo(7, "Fase Previa"));
+
+            if (!gruposTemp.TryGetValue(fase.Titulo, out var entry))
+            {
+                entry = (fase.Orden, []);
+                gruposTemp[fase.Titulo] = entry;
+            }
+            entry.Lista.Add(eq);
+        }
+
+        return gruposTemp
+            .OrderBy(kv => kv.Value.Orden)
+            .Select(kv => new GrupoEquipos(
+                kv.Value.Orden,
+                kv.Key,
+                kv.Value.Lista.OrderBy(e => e.Nombre).ToList()))
+            .ToList();
+    }
+
+    private static FaseInfo? ObtenerFaseInfo(string? fase) => fase?.Trim().ToUpperInvariant() switch
+    {
+        "FINAL" => new(1, "Final"),
+        "SEMIFINAL" or "SEMIFINALES" => new(2, "Semifinales"),
+        "CUARTOS" or "CUARTOS_FINAL" => new(3, "Cuartos de Final"),
+        "OCTAVOS" or "OCTAVOS_FINAL" => new(4, "Octavos de Final"),
+        "PLAYOFF" or "PLAYOFFS" => new(5, "Play-Offs"),
+        "FASE_LIGA" or "LIGA" => new(6, "Fase de Liga"),
+        "FASE_1" or "FASE1" or "FASE_2" or "FASE2" or "FASE_3" or "FASE3" or "FASE_PREVIA" or "PREVIA" => new(7, "Fase Previa"),
+        _ => null
+    };
+
+    private static string ObtenerEscudo(string? escudoUrl, string? id)
+        => !string.IsNullOrWhiteSpace(escudoUrl)
+            ? escudoUrl
+            : $"/equipos/{(id ?? "default").ToLowerInvariant()}.png";
+
+    private static string FormatearPais(string? pais)
+    {
+        if (string.IsNullOrWhiteSpace(pais)) return "CON";
+        var limpio = pais.Trim();
+        return limpio.Length <= 3
+            ? limpio.ToUpperInvariant()
+            : limpio[..3].ToUpperInvariant();
+    }
+}

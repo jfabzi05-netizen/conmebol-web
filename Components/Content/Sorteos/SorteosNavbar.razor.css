@@ -1,7 +1,7 @@
 /* CSS for SorteosNavbar component */
 .sorteos-hero {
     width: 100%;
-    background-color: var(--accent-primary);
+    background-color: var(--subnav-bg, var(--accent-primary));
     color: #FFFFFF;
     padding: 2rem 1.5rem 0 1.5rem;
 }

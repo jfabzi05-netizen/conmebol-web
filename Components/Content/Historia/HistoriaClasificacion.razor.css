@@ -1,5 +1,6 @@
 /* CSS for HistoriaClasificacion component */
 .clasificacion-page {
+    --subnav-bg: var(--accent-tertiary);
     width: 100%;
     font-family: var(--font-ui);
     color: #111827;

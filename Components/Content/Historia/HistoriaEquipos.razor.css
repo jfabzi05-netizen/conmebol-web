@@ -1,0 +1,140 @@
+/* CSS for HistoriaEquipos component */
+.equipos-page {
+    width: 100%;
+    font-family: var(--font-ui);
+    color: #111827;
+}
+
+.equipos-content {
+    width: 100%;
+    background-color: #EFF1F6;
+    padding: 2.5rem 0 4.5rem 0;
+    min-height: 65vh;
+}
+
+.equipos-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+.equipos-section {
+    margin-bottom: 3.25rem;
+}
+
+    .equipos-section:last-child {
+        margin-bottom: 0;
+    }
+
+.section-title {
+    margin: 0 0 1.85rem 0;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: #1F2937;
+}
+
+.uefa-teams-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+    row-gap: 2.35rem;
+    column-gap: 1.15rem;
+}
+
+.uefa-team-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+
+    .uefa-team-item:hover {
+        transform: translateY(-3px);
+    }
+
+.uefa-logo-box {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.65rem;
+}
+
+.uefa-team-logo {
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+}
+
+.shield-placeholder {
+    width: 48px;
+    height: 54px;
+    background-color: #E5E7EB;
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+    flex-shrink: 0;
+}
+
+.uefa-team-name {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: #111827;
+    line-height: 1.25;
+    max-width: 120px;
+}
+
+.uefa-team-country {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: #6B7280;
+    margin-top: 0.18rem;
+    letter-spacing: 0.3px;
+}
+
+.state-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 16px;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: #5A6275;
+}
+
+    .state-card h3 {
+        margin: 0 0 0.4rem 0;
+        color: #111827;
+    }
+
+.uefa-teams-grid-skeleton {
+    grid-template-columns: repeat(9, 1fr);
+}
+
+    .uefa-teams-grid-skeleton .uefa-team-item {
+        cursor: default;
+        pointer-events: none;
+    }
+
+@media (max-width: 860px) {
+    .uefa-teams-grid {
+        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+        row-gap: 1.75rem;
+        column-gap: 0.75rem;
+    }
+
+    .uefa-teams-grid-skeleton {
+        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    }
+
+    .uefa-team-logo {
+        width: 46px;
+        height: 46px;
+    }
+
+    .shield-placeholder {
+        width: 40px;
+        height: 46px;
+    }
+}
