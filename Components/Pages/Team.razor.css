@@ -68,15 +68,16 @@
 .historia-season-banner-inner {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0.65rem 1.5rem;
+    padding: 0.3rem 1.5rem;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
 .historia-season-title {
-    font-size: 0.95rem;
+    font-size: 0.8rem;
     font-weight: 700;
+    line-height: 1.2;
     letter-spacing: 0.4px;
     text-transform: uppercase;
     text-align: center;
