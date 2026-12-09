@@ -14,6 +14,13 @@ public partial class FixtureContexto
     [Parameter] public string MensajeVacio { get; set; } = "No hay partidos disponibles.";
     [Parameter] public string TorneoSlug { get; set; } = "libertadores";
 
+    [Parameter] public string? EdicionHistoria { get; set; }
+
+    private string ObtenerHrefPartido(long partidoId) =>
+        !string.IsNullOrWhiteSpace(EdicionHistoria)
+            ? $"/{TorneoSlug}/historia/{Uri.EscapeDataString(EdicionHistoria)}/partido/{partidoId}"
+            : $"/{TorneoSlug}/partido/{partidoId}";
+
     private record GrupoFecha(string FechaTexto, string Subtitulo, List<PartidoResumenDto> Partidos);
 
     private IEnumerable<GrupoFecha> GruposPorFecha

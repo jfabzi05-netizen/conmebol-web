@@ -29,7 +29,7 @@
                     @foreach (var partido in grupo.Partidos)
                     {
                         <MatchCard Partido="partido"
-                                   Href="@($"/{TorneoSlug}/partido/{partido.Id}")" />
+                                   Href="@ObtenerHrefPartido(partido.Id)" />
                     }
                 </div>
             </section>

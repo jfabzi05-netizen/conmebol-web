@@ -3,11 +3,12 @@
 <PartidosNavbar Instancias="_instanciasDisponibles"
                 @bind-IndiceSeleccionado="_indiceSeleccionado" />
 
-<Fixture Partidos="PartidosFiltrados"
-         Cargando="Cargando"
-         SubtituloInstancia="@SubtituloActual"
-         TorneoSlug="@TorneoSlug"
-         Edicion="@Edicion" />
+    <Fixture Partidos="PartidosFiltrados"
+             Cargando="Cargando"
+             SubtituloInstancia="@SubtituloActual"
+             TorneoSlug="@TorneoSlug"
+             Edicion="@Edicion"
+             EdicionHistoria="@Edicion" />
 </div>
 
 @code {

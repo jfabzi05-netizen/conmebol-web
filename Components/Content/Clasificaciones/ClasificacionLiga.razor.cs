@@ -12,7 +12,7 @@ public partial class ClasificacionLiga
     [Parameter] public bool Cargando { get; set; }
     [Parameter] public bool FaseLigaDisponible { get; set; }
     [Parameter] public string? Torneo { get; set; }
-
+    [Parameter] public string? EdicionHistoria { get; set; }
     private bool _esModoCompleto = true;
     private Dictionary<string, List<char>> _rachasPorEquipo = new(StringComparer.OrdinalIgnoreCase);
     private Dictionary<string, int> _tendenciasPorEquipo = new(StringComparer.OrdinalIgnoreCase);
@@ -99,6 +99,12 @@ public partial class ClasificacionLiga
         var torneoSlug = !string.IsNullOrWhiteSpace(Torneo)
             ? Torneo.Trim().ToLowerInvariant()
             : (segmentos.Length > 0 ? segmentos[0].ToLowerInvariant() : "libertadores");
+
+        if (!string.IsNullOrWhiteSpace(EdicionHistoria))
+        {
+            Nav.NavigateTo($"/{torneoSlug}/historia/{Uri.EscapeDataString(EdicionHistoria)}/equipo/{equipoId}");
+            return;
+        }
 
         Nav.NavigateTo($"/{torneoSlug}/equipo/{equipoId}");
     }

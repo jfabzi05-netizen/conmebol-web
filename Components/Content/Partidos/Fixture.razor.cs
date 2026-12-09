@@ -12,6 +12,13 @@ namespace CONMEBOL_Web.Components.Content.Partidos
         [Parameter] public string TorneoSlug { get; set; } = "libertadores";
         [Parameter] public string Edicion { get; set; } = "2026-I";
 
+        [Parameter] public string? EdicionHistoria { get; set; }
+
+        private string ObtenerHrefPartido(long partidoId) =>
+            !string.IsNullOrWhiteSpace(EdicionHistoria)
+                ? $"/{TorneoSlug}/historia/{Uri.EscapeDataString(EdicionHistoria)}/partido/{partidoId}"
+                : $"/{TorneoSlug}/partido/{partidoId}";
+
         private record GrupoFecha(string FechaTexto, List<PartidoResumenDto> Partidos);
 
         private IEnumerable<GrupoFecha> GruposPorFecha => Partidos
