@@ -11,6 +11,14 @@
     --text-muted: #5A6275;
 }
 
+    .app-shell > header {
+        position: sticky;
+        top: 0;
+        z-index: 900;
+        width: 100%;
+        box-shadow: 0 2px 10px rgba(17, 24, 39, 0.12);
+    }
+
     .app-shell main {
         flex: 1;
         width: 100%;
@@ -39,3 +47,4 @@
         right: 0.75rem;
         top: 0.5rem;
     }
+
