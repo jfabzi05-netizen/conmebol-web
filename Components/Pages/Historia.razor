@@ -3,6 +3,7 @@
 
 <PageTitle>Historia | @TorneoActual.Nombre</PageTitle>
 
+<!-- 1. CARRUSEL SUPERIOR DE EDICIONES -->
 <HistoriaCarrusel Ediciones="_ediciones"
                   EdicionSeleccionada="@_edicionSeleccionada"
                   Cargando="_cargandoHistorial"
@@ -10,6 +11,17 @@
                   OnSeleccionar="SeleccionarEdicionAsync"
                   OnCrearNueva="CrearNuevaEdicionAsync" />
 
+<!-- 2. HERO DE LA EDICIÓN SELECCIONADA (APARECE AL SELECCIONAR EN EL CARRUSEL) -->
+@if (!string.IsNullOrWhiteSpace(_edicionSeleccionada))
+{
+    <HistoriaHero Torneo="TorneoActual"
+                  EdicionInfo="@EdicionActualInfo"
+                  Edicion="@_edicionSeleccionada"
+                  TabActivo="@_tabActivo"
+                  OnTabChanged="CambiarTab" />
+}
+
+<!-- 3. DETALLE DE LA EDICIÓN -->
 <div style="max-width: 1360px; width: 100%; margin: 1.5rem auto; padding: 0 1.5rem;">
     @if (!string.IsNullOrWhiteSpace(_errorMensaje))
     {

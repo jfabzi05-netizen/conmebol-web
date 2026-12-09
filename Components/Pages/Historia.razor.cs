@@ -14,6 +14,7 @@ public partial class Historia
     private List<HistorialEdicionDto> _ediciones = [];
     private string? _edicionSeleccionada;
     private VistaTorneoCompletaDto? _detalleEdicion;
+    private string _tabActivo = "RESUMEN";
 
     private bool _cargandoHistorial = true;
     private bool _cargandoDetalle = false;
@@ -37,6 +38,8 @@ public partial class Historia
         {
             _ediciones = await Api.GetHistorialTorneoAsync(TorneoActual.Slug);
 
+            // Auto-selecciona la edición más reciente al entrar.
+            // Si prefieres que HistoriaHero no se muestre hasta que el usuario haga clic, elimina este bloque if:
             if (_ediciones.Count > 0)
             {
                 string objetivo = !string.IsNullOrWhiteSpace(edicionForzar)
@@ -59,6 +62,7 @@ public partial class Historia
     private async Task SeleccionarEdicionAsync(string edicion)
     {
         _edicionSeleccionada = edicion;
+        _tabActivo = "RESUMEN";
         _cargandoDetalle = true;
         _errorMensaje = null;
 
@@ -74,6 +78,11 @@ public partial class Historia
         {
             _cargandoDetalle = false;
         }
+    }
+
+    private void CambiarTab(string nuevoTab)
+    {
+        _tabActivo = nuevoTab;
     }
 
     private async Task CrearNuevaEdicionAsync()

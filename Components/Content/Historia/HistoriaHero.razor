@@ -1,0 +1,109 @@
+﻿@using CONMEBOL_Web.Models
+
+<section class="historia-hero">
+    <!-- Imagen de fondo de la edición con degradado lateral del color primario del torneo -->
+    <div class="historia-hero-bg" style="background-image: url('@ImagenFondoUrl');"></div>
+    <div class="historia-hero-overlay"></div>
+
+    <div class="historia-hero-container">
+        <div class="historia-hero-content">
+
+            <!-- BLOQUE SUPERIOR: CAMPEÓN O EDICIÓN EN CURSO -->
+            @if (EdicionInfo?.Campeon is not null)
+            {
+                <div class="hero-champion-row">
+                    @if (!string.IsNullOrWhiteSpace(EdicionInfo.Campeon.EscudoUrl))
+                    {
+                        <img src="@EdicionInfo.Campeon.EscudoUrl"
+                             alt="@EdicionInfo.Campeon.Nombre"
+                             class="hero-champion-shield" />
+                    }
+                    else
+                    {
+                        <span class="hero-shield-fallback" aria-hidden="true"></span>
+                    }
+
+                    <div class="hero-champion-meta">
+                        <span class="hero-champion-kicker">CAMPEÓN · @EdicionActual</span>
+                        <div class="hero-champion-name">@EdicionInfo.Campeon.Nombre</div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="hero-champion-row">
+                    @if (!string.IsNullOrWhiteSpace(Torneo.Trofeo))
+                    {
+                        <img src="@Torneo.Trofeo" alt="@Torneo.Nombre" class="hero-trophy-mini" />
+                    }
+                    <div class="hero-champion-meta">
+                        <span class="hero-champion-kicker">EDICIÓN @EdicionActual</span>
+                        <div class="hero-champion-name">@Torneo.Nombre</div>
+                    </div>
+                </div>
+            }
+
+            <div class="hero-divider"></div>
+
+            <!-- TITULAR GENÉRICO -->
+            <h1 class="hero-headline">@TituloGenerico</h1>
+
+            <!-- BOTONES DEL CATÁLOGO (NavPillButton igual que en el Navbar) -->
+            <nav class="hero-pills-nav" role="tablist" aria-label="Secciones de la edición @EdicionActual">
+                @foreach (var tab in TabsDisponibles)
+                {
+                    bool activo = string.Equals(TabActivo, tab.Codigo, StringComparison.OrdinalIgnoreCase);
+                    <NavPillButton Variant="solid"
+                                   Role="tab"
+                                   Active="@activo"
+                                   AriaSelected="@activo"
+                                   OnClick="() => SeleccionarTabAsync(tab.Codigo)">
+                        @tab.Etiqueta
+                    </NavPillButton>
+                }
+            </nav>
+
+        </div>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public TorneoConfig Torneo { get; set; } = default!;
+    [Parameter] public HistorialEdicionDto? EdicionInfo { get; set; }
+    [Parameter] public string Edicion { get; set; } = string.Empty;
+    [Parameter] public string TabActivo { get; set; } = "RESUMEN";
+    [Parameter] public EventCallback<string> OnTabChanged { get; set; }
+
+    private string EdicionActual => !string.IsNullOrWhiteSpace(EdicionInfo?.Edicion)
+        ? EdicionInfo.Edicion
+        : Edicion;
+
+    private string ImagenFondoUrl
+        => $"/{Torneo.Slug}/historia/{Uri.EscapeDataString(EdicionActual)}.png";
+
+    private string TituloGenerico
+    {
+        get
+        {
+            if (EdicionInfo?.Campeon is not null && EdicionInfo?.Subcampeon is not null)
+                return $"El camino hacia la gloria de {EdicionInfo.Campeon.Nombre} ante {EdicionInfo.Subcampeon.Nombre}";
+
+            if (EdicionInfo?.Campeon is not null)
+                return $"La consagración de {EdicionInfo.Campeon.Nombre} en la edición {EdicionActual}";
+
+            return $"El camino hacia la gloria en la {Torneo.Nombre} {EdicionActual}";
+        }
+    }
+
+    private static readonly (string Codigo, string Etiqueta)[] TabsDisponibles =
+    [
+        ("RESUMEN", "Resumen"),
+        ("PARTIDOS", "Partidos"),
+        ("CLASIFICACION", "Clasificación"),
+        ("SORTEOS", "Sorteos"),
+        ("EQUIPOS", "Equipos")
+    ];
+
+    private Task SeleccionarTabAsync(string codigo)
+        => OnTabChanged.InvokeAsync(codigo);
+}

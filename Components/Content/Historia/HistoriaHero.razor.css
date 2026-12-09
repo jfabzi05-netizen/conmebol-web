@@ -1,0 +1,138 @@
+.historia-hero {
+    position: relative;
+    width: 100%;
+    min-height: 360px;
+    background-color: var(--accent-primary, #0A1138);
+    overflow: hidden;
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.historia-hero-bg {
+    position: absolute;
+    inset: 0;
+    left: 26%;
+    background-size: cover;
+    background-position: center 22%;
+    background-repeat: no-repeat;
+    z-index: 1;
+}
+
+.historia-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient( 90deg, var(--accent-primary, #0A1138) 0%, var(--accent-primary, #0A1138) 38%, rgba(0, 0, 0, 0.25) 68%, rgba(0, 0, 0, 0.12) 100% );
+    z-index: 2;
+}
+
+.historia-hero-container {
+    position: relative;
+    z-index: 3;
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 2.35rem 2.5rem 2rem 2.5rem;
+    display: flex;
+    align-items: center;
+}
+
+.historia-hero-content {
+    max-width: 620px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.hero-champion-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.hero-champion-shield {
+    width: 66px;
+    height: 66px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+    flex-shrink: 0;
+}
+
+.hero-trophy-mini {
+    height: 64px;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+    flex-shrink: 0;
+}
+
+.hero-shield-fallback {
+    width: 54px;
+    height: 60px;
+    background-color: rgba(255, 255, 255, 0.16);
+    clip-path: polygon(0 0, 100% 0, 100% 65%, 50% 100%, 0 65%);
+    flex-shrink: 0;
+}
+
+.hero-champion-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.hero-champion-kicker {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.hero-champion-name {
+    font-size: 1.85rem;
+    font-weight: 800;
+    line-height: 1.12;
+    color: #FFFFFF;
+}
+
+.hero-divider {
+    width: 52px;
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.25);
+    margin: 1.25rem 0 1.15rem 0;
+}
+
+.hero-headline {
+    margin: 0 0 1.85rem 0;
+    font-size: clamp(1.55rem, 2.4vw, 2.15rem);
+    font-weight: 700;
+    line-height: 1.22;
+    color: #FFFFFF;
+    letter-spacing: -0.2px;
+}
+
+.hero-pills-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+@media (max-width: 900px) {
+    .historia-hero {
+        min-height: 320px;
+    }
+
+    .historia-hero-bg {
+        left: 0;
+        opacity: 0.38;
+    }
+
+    .historia-hero-overlay {
+        background: linear-gradient( 180deg, rgba(0, 0, 0, 0.35) 0%, var(--accent-primary, #0A1138) 85% );
+    }
+
+    .historia-hero-container {
+        padding: 1.75rem 1.25rem;
+    }
+}
