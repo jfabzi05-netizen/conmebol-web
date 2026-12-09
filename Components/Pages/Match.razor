@@ -57,12 +57,14 @@
                         <TablaPosicionesContexto Tabla="_tablaPosiciones"
                                                  PartidosLiga="_partidosLiga"
                                                  Partido="_partido"
-                                                 Torneo="@TorneoNormalizado" />
+                                                 Torneo="@TorneoNormalizado"
+                                                 EdicionHistoria="@(EsModoHistoria ? EdicionActual : null)" />
                     }
                     else if (_tabActivo == "otro" && _otroPartidoSerie is not null)
                     {
                         <FixtureContexto Partidos="@(new[] { _otroPartidoSerie })"
-                                         TorneoSlug="@TorneoNormalizado" />
+                                         TorneoSlug="@TorneoNormalizado"
+                                         EdicionHistoria="@(EsModoHistoria ? EdicionActual : null)" />
                     }
                 </div>
             }
