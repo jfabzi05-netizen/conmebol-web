@@ -1,12 +1,5 @@
 /* CSS for HistoriaBanner component */
 .historia-season-banner {
-    width: 100%;
-    background-color: var(--accent-secondary);
-    color: var(--accent-primary);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-.historia-season-banner {
     position: sticky;
     top: var(--navbar-height, 64px);
     z-index: 90;
@@ -15,9 +8,26 @@
     color: var(--accent-primary);
     border-bottom: 1px solid rgba(0, 0, 0, 0.08);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    box-sizing: border-box;
+}
+
+.historia-season-banner-inner {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0.35rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-sizing: border-box;
 }
 
 .historia-season-title {
+    display: block;
+    width: 100%;
+    margin: 0 auto;
+    font-family: var(--font-ui);
     font-size: 0.8rem;
     font-weight: 700;
     line-height: 1.2;
