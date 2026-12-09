@@ -38,6 +38,14 @@
                           VistaPartidos="@_detalleEdicion?.Partidos"
                           Cargando="_cargandoDetalle" />
     }
+    else if (_tabActivo == "CLASIFICACION")
+    {
+        <HistoriaClasificacion TorneoSlug="@TorneoActual.Slug"
+                               Edicion="@_edicionSeleccionada"
+                               VistaLiga="@_detalleEdicion?.FaseLiga"
+                               VistaFinal="@_detalleEdicion?.FaseFinal"
+                               Cargando="_cargandoDetalle" />
+    }
     else
     {
         <div style="max-width: 1360px; width: 100%; margin: 1.5rem auto; padding: 0 1.5rem;">

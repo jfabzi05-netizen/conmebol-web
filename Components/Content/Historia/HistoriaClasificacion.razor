@@ -1,0 +1,55 @@
+﻿@using CONMEBOL_Web.Models
+
+<div class="clasificacion-page">
+    <ClasificacionNavbar @bind-EsLiga="_esVistaLiga" />
+
+    <main class="clasificacion-content">
+        <div class="clasificacion-container @(_esVistaLiga ? "" : "bracket-mode")">
+            @if (_esVistaLiga)
+            {
+                <ClasificacionLiga Tabla="VistaLiga?.TablaPosiciones ?? []"
+                                   PartidosLiga="PartidosLigaFinalizados"
+                                   Cargando="Cargando"
+                                   FaseLigaDisponible="FaseLigaDisponible"
+                                   Torneo="@TorneoSlug" />
+            }
+            else
+            {
+                <ClasificacionFinal TorneoNormalizado="@TorneoSlug"
+                                    TablaLiga="VistaLiga?.TablaPosiciones ?? []"
+                                    VistaFinal="VistaFinal"
+                                    Cargando="Cargando"
+                                    FaseLigaDisponible="FaseLigaDisponible"
+                                    FaseFinalDisponible="FaseFinalDisponible" />
+            }
+        </div>
+    </main>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string TorneoSlug { get; set; } = "libertadores";
+    [Parameter] public string Edicion { get; set; } = string.Empty;
+    [Parameter] public VistaFaseLigaDto? VistaLiga { get; set; }
+    [Parameter] public VistaFaseFinalDto? VistaFinal { get; set; }
+    [Parameter] public bool Cargando { get; set; }
+
+    private bool _esVistaLiga = true;
+    private string? _ultimaEdicion;
+
+    private bool FaseLigaDisponible => VistaLiga?.Disponible ?? VistaFinal?.FaseLigaDisponible ?? false;
+    private bool FaseFinalDisponible => VistaFinal?.FaseFinalDisponible ?? false;
+
+    private List<PartidoResumenDto> PartidosLigaFinalizados => VistaLiga?.Jornadas
+        .SelectMany(j => j.Partidos)
+        .ToList() ?? [];
+
+    protected override void OnParametersSet()
+    {
+        var clave = $"{TorneoSlug}:{Edicion}";
+        if (_ultimaEdicion != clave)
+        {
+            _ultimaEdicion = clave;
+            _esVistaLiga = true;
+        }
+    }
+}
