@@ -9,10 +9,13 @@ public partial class Match
     [Inject] private TorneoApiService Api { get; set; } = default!;
 
     [Parameter] public string Torneo { get; set; } = "libertadores";
+    [Parameter] public string? Edicion { get; set; }
     [Parameter] public long PartidoId { get; set; }
     [CascadingParameter(Name = "EdicionActiva")] public string? EdicionCascada { get; set; }
 
-    private string EdicionActual => EdicionCascada ?? "";
+    private bool EsModoHistoria => !string.IsNullOrWhiteSpace(Edicion);
+    private string EdicionActual => EsModoHistoria ? Edicion! : (EdicionCascada ?? "");
+
     private string TorneoNormalizado => string.IsNullOrWhiteSpace(Torneo) ? "libertadores" : Torneo.ToLowerInvariant();
     private string NombreTorneo => TorneoNormalizado == "sudamericana" ? "CONMEBOL Sudamericana" : "CONMEBOL Libertadores";
     private string TituloPagina => _partido is null
